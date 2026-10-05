@@ -10,7 +10,7 @@ Our group's work for the Privacy and Big Data PIA assignment (KU Leuven, H00Y3a)
 | `tests/test_pia_*.py` | Our privacy tests, at least 2 (required by the assignment) |
 | `src/` | Our fixes, kept minimal (needed for a top grade) |
 
-`docker-compose.yml` also changes on each machine, because `setup.sh` edits it, but it is never committed. Nothing else in the repository is touched.
+Nothing else in the repository is touched, including Khoj's `docker-compose.yml`. `setup.sh` puts each machine's settings in `docker-compose.override.yml` instead, which is excluded from git on every clone.
 
 ## Contents
 
@@ -27,8 +27,22 @@ Our group's work for the Privacy and Big Data PIA assignment (KU Leuven, H00Y3a)
 1. **Our files go in `pia-project/`.** Do not add files elsewhere in the repository, except for the two cases below.
 2. **Privacy tests go in Khoj's `tests/`**, because they must run with Khoj's own test framework. Name them `tests/test_pia_*.py` so they stand out from Khoj's tests.
 3. **Fixes go in Khoj's `src/`**, as small as possible. Every change outside `pia-project/` and `tests/test_pia_*.py` must be listed in the report.
-4. **Do not commit `docker-compose.yml`.** `setup.sh` edits it locally on each machine to point Khoj at Ollama. The committed version stays identical to upstream.
+4. **Do not edit `docker-compose.yml`.** Local settings (the Ollama connection and the model) go in `docker-compose.override.yml`, which `setup.sh` writes and Docker Compose loads on top. `setup.sh` also adds it to `.git/info/exclude`, so it never shows up in `git status`.
 5. **The analysed version is upstream commit `ae229ca8`.** Diagrams, line numbers and tests refer to this commit. Do not pull newer upstream changes without agreeing as a group.
+
+## Local settings
+
+`setup.sh` writes `docker-compose.override.yml` in the repository root on each machine. You never need to create or edit it by hand. With the default model it contains
+
+```yaml
+services:
+  server:
+    environment:
+      - OPENAI_BASE_URL=http://host.docker.internal:11434/v1/
+      - KHOJ_DEFAULT_CHAT_MODEL=gemma3:4b
+```
+
+The model can differ per machine (for example `llama3.2:3b` on a Mac with less RAM), which is why the file is generated rather than committed. With `BUILD_FROM_SOURCE=1` it also contains the build settings.
 
 ## Evidence
 
@@ -42,7 +56,10 @@ Records in `evidence/` support claims in the report, so anyone can check where a
 
 ## Running from source
 
-The default `docker-compose.yml` runs the prebuilt image `ghcr.io/khoj-ai/khoj:latest` (Khoj 1.42.10), which is older than the source in this repository. For screenshots and tests of our analysed version, build the server from source.
+By default Khoj runs the prebuilt image `ghcr.io/khoj-ai/khoj:latest` (Khoj 1.42.10), which is older than the source in this repository. For screenshots and tests of our analysed version, build the server from source.
 
-1. In `docker-compose.yml`, in the `server` service, comment out `image: ghcr.io/khoj-ai/khoj:latest` and uncomment `build:` and `context: .`.
-2. Run `docker compose up -d --build database sandbox search server`.
+```bash
+BUILD_FROM_SOURCE=1 ./pia-project/setup.sh
+```
+
+This adds the build settings to `docker-compose.override.yml`, so `docker-compose.yml` stays unchanged. The first build takes several minutes. The built image replaces the prebuilt one under the same name, so to go back, run `./pia-project/setup.sh` without the option and then `docker compose pull server`.
