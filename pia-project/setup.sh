@@ -308,9 +308,14 @@ services:
       - OPENAI_BASE_URL=http://host.docker.internal:11434/v1/
       - KHOJ_DEFAULT_CHAT_MODEL=$MODEL"
   if [ -n "${BUILD_FROM_SOURCE:-}" ]; then
+    # pia-project/docker/Dockerfile installs the versions pinned in uv.lock.
+    # The version string carries the commit, so the running server shows what it was built from.
     wanted="$wanted
     build:
       context: .
+      dockerfile: pia-project/docker/Dockerfile
+      args:
+        VERSION: 0.0.0+$(git rev-parse --short=8 HEAD)
     pull_policy: build"
   fi
 

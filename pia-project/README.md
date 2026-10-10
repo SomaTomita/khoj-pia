@@ -62,4 +62,6 @@ By default Khoj runs the prebuilt image `ghcr.io/khoj-ai/khoj:latest` (Khoj 1.42
 BUILD_FROM_SOURCE=1 ./pia-project/setup.sh
 ```
 
-This adds the build settings to `docker-compose.override.yml`, so `docker-compose.yml` stays unchanged. The first build takes several minutes. The built image replaces the prebuilt one under the same name, so to go back, run `./pia-project/setup.sh` without the option and then `docker compose pull server`.
+This adds the build settings to `docker-compose.override.yml`, so `docker-compose.yml` stays unchanged.
+
+The build uses `docker/Dockerfile`, a copy of Khoj's `Dockerfile` with one change. It installs the Python packages at the exact versions in `uv.lock` (listed in `docker/requirements-lock.txt`) instead of letting pip pick the newest versions. With Khoj's own `Dockerfile`, pip spent a long time trying combinations of packages released after `ae229ca8` and did not finish. The server reports its version as `0.0.0+<commit>`, so screenshots and logs show which commit was built. The first build takes several minutes. The built image replaces the prebuilt one under the same name, so to go back, run `./pia-project/setup.sh` without the option and then `docker compose pull server`.
