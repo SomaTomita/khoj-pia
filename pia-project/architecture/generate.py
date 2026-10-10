@@ -122,6 +122,50 @@ def deployment():
         models >> store() >> vol_models
 
 
+def deployment_simple():
+    """Short version of diagram 1 for the report, numbered flows are explained in the text."""
+    with Diagram(
+        "Khoj deployment and data leaving the computer",
+        filename="1_deployment_simple",
+        show=False,
+        direction="TB",
+        graph_attr={"fontsize": "22", "pad": "0.4", "nodesep": "0.9", "ranksep": "0.9", "splines": "spline", "dpi": "200"},
+        node_attr={"fontsize": "15"},
+        edge_attr={"fontsize": "20"},
+    ):
+        with Cluster("User's computer", graph_attr={"fontsize": "16"}):
+            browser = User("Browser\n(no login)")
+            ollama = Server("Ollama\nlocal LLM\ngemma3:4b")
+
+            with Cluster("Docker", graph_attr={"fontsize": "16"}):
+                server = Fastapi("Khoj server\n+ background jobs")
+                db = Postgresql("Postgres\nnotes, chats,\nmemories")
+                sandbox = Python("Code sandbox")
+                search = Server("SearXNG")
+
+        with Cluster("Internet", graph_attr={"fontsize": "16"}):
+            engines = Internet("Search engines")
+            sites = Internet("Websites")
+            hf = Internet("Hugging Face")
+            telemetry = Internet("Khoj telemetry\nserver")
+
+        browser >> local() >> server
+        server >> local("prompts") >> ollama
+        server >> internal() >> db
+        server >> internal() >> sandbox
+        server >> internal() >> search
+
+        def numbered(n):
+            edge = leaves(n)
+            edge._attrs["fontsize"] = "32"
+            return edge
+
+        search >> numbered("1") >> engines
+        server >> numbered("2") >> sites
+        server >> numbered("3") >> hf
+        server >> numbered("4") >> telemetry
+
+
 def startup():
     with Diagram(
         "2. Startup sequence",
@@ -250,6 +294,7 @@ def content_indexing():
 
 if __name__ == "__main__":
     deployment()
+    deployment_simple()
     startup()
     chat_request()
     content_indexing()
