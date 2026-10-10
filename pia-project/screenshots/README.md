@@ -1,0 +1,13 @@
+# Screenshots
+
+Screenshots of Khoj built from source (`BUILD_FROM_SOURCE=1 ./pia-project/setup.sh`, version `0.0.0+20d3e47a`, upstream `ae229ca8`), taken on 2026-10-10 in a 1440 x 900 browser window set to English. All data is fictional. The notes are in `sample-notes/` and the student "Alex" does not exist.
+
+| File | Shows | Use |
+|---|---|---|
+| `2026-10-10-1-chat-answer-from-notes.png` | A question about the uploaded notes and Khoj's answer, with "1 sources" | First draft, "running from source" |
+| `2026-10-10-2-chat-sources.png` | The references panel with the note the answer came from | First draft, how answers use notes |
+| `2026-10-10-3-built-from-source.png` | Command output. Analysed commit, build excerpt, running containers and the server log with version `0.0.0+20d3e47a` | First draft, proof that this is the source build |
+| `2026-10-10-4-chat-personal-details.png` | A chat where the student mentions name, city, study habits and exam date | Threat model, memory |
+| `2026-10-10-5-memories-saved-automatically.png` | Settings, "Your Memories" with the facts Khoj saved from that chat | Threat model, memory |
+
+Screenshot 3 is a rendering of real command output from this machine, not a screenshot of a terminal window.
