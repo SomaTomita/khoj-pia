@@ -271,6 +271,17 @@ start_ollama() {
   fi
 }
 
+stop_ollama() {
+  say "Stopping Ollama"
+  if [ -d "$OLLAMA_APP" ]; then
+    run osascript -e 'quit app "Ollama"'
+  elif has brew && brew list --formula ollama >/dev/null 2>&1; then
+    run brew services stop ollama
+  fi
+  # start_ollama may also have run 'ollama serve' directly. pkill exits 1 when nothing matched.
+  run pkill -f "ollama serve" || true
+}
+
 ensure_ollama() {
   say "Checking Ollama"
   if has ollama; then

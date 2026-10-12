@@ -18,6 +18,7 @@ You need about 10 GB of free disk space and ideally 16 GB of RAM.
 ./pia-project/dev.sh          # start Khoj
 ./pia-project/dev.sh logs     # follow the Khoj server logs
 ./pia-project/dev.sh stop     # stop Khoj
+./pia-project/dev.sh stop-all # stop Khoj and Ollama
 ./pia-project/dev.sh reset    # stop Khoj and delete all its data
 ```
 
