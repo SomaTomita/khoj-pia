@@ -1,13 +1,19 @@
 # Khoj architecture diagrams
 
-Four diagrams of how Khoj starts and processes data, generated with [diagrams](https://github.com/mingrammer/diagrams).
+Diagrams of how Khoj starts and processes data, generated with [diagrams](https://github.com/mingrammer/diagrams).
 
 | File | Shows |
 |---|---|
 | `1_deployment.png` | Containers, host services, volumes and every network flow |
+| `1_deployment_simple.png` | Short version for the report, local model (our setup), numbered red arrows 1 to 4 |
+| `1_deployment_simple_api.png` | Same, with an AI provider API instead of Ollama, adds red arrow 5 (prompts) |
+| `1_deployment_simple_cloud.png` | Khoj cloud, from documentation only, red arrow 6 (everything goes to Khoj), 3 and 4 not shown |
 | `2_startup.png` | What happens from `docker compose up` until the server listens |
 | `3_chat_request.png` | The steps of one chat message (`POST /api/chat`) |
 | `4_content_indexing.png` | How uploaded notes and documents are stored and indexed |
+| `5_memory.png` | How memories are written, read, used in prompts and deleted |
+| `6_web_search.png` | When Khoj searches the web and what leaves the computer |
+| `7_code_map.png` | Which file in `src/khoj` does what (for finding code, not for the report) |
 
 To regenerate, run `python3 generate.py` in this folder (needs Graphviz and `pip install diagrams`).
 
@@ -26,9 +32,9 @@ The prebuilt image `ghcr.io/khoj-ai/khoj:latest` used by default in `docker-comp
 | Green line | Between the browser, Khoj and Ollama on your own machine |
 | Blue line | Between containers inside the Docker network |
 | Dashed grey line | Written to a Docker volume |
-| Red box (diagrams 2 and 3) | Step with a direct privacy relevance |
+| Red box (diagrams 2, 3, 5, 6, 7) | Step with a direct privacy relevance |
 
-In diagram 3, `[DB]` means the step reads or writes Postgres + pgvector, and `[LLM]` means it sends a prompt to Ollama.
+In diagrams 3, 5 and 6, `[LLM]` marks a step that sends a prompt to Ollama. In diagram 3, `[DB]` means the step reads or writes Postgres + pgvector.
 
 ## Code references
 
@@ -76,7 +82,7 @@ In diagram 3, `[DB]` means the step reads or writes Postgres + pgvector, and `[L
 |---|---|
 | Endpoint and rate limits (20 per minute, 100 per day) | `src/khoj/routers/api_chat.py` 1733 to 1746 |
 | `event_generator()` | `src/khoj/routers/api_chat.py` 676 |
-| 4. Memories pulled when `enable_memory` is on, default `True` | `api_chat.py` 977 to 984, `database/models/__init__.py` 645 |
+| 4. Memories pulled when `enable_memory` is on, default `True` | `api_chat.py` 977 to 983, `database/models/__init__.py` 645 |
 | 5. Tool selection by LLM | `api_chat.py` 1002, `routers/helpers.py` 362 |
 | 6a. Notes, `search_documents()` and `extract_questions()` | `api_chat.py` 1091, `routers/helpers.py` 1287, 1398 |
 | Vector search and cross-encoder rerank | `src/khoj/search_type/text_search.py` 127, 192 to 244 |
@@ -108,6 +114,47 @@ In diagram 3, `[DB]` means the step reads or writes Postgres + pgvector, and `[L
 | Log file `~/.khoj/khoj.log` (inside the `khoj_config` volume), file handler at DEBUG level | `src/khoj/utils/cli.py` 14, `src/khoj/main.py` `run()` |
 | Full telemetry payload written at DEBUG level before upload | `configure.py` `upload_telemetry()` |
 
+### Memory (diagram 5)
+
+| Fact | File and lines |
+|---|---|
+| Memories read at the start of each message when memory is on | `src/khoj/routers/api_chat.py` 977 to 983 |
+| Memory on or off from server `memory_mode` and user `enable_memory`, on when nothing is set | `src/khoj/database/adapters/__init__.py` 1623 |
+| `pull_memories()` newest 10 changed in the last 7 days | `database/adapters/__init__.py` 2295 |
+| `search_memories()` nearest 10 by cosine distance to the question, within a distance threshold | `database/adapters/__init__.py` 2332 |
+| Memories added to the prompt as `<retrieved_memories>` with date and fact | `src/khoj/processor/conversation/utils.py` 824 to 830 |
+| LLM steps that receive memories, including web search query writing | `src/khoj/routers/helpers.py` 362, 479, 548, 679, 1902 and others |
+| `ai_update_memories()` called after each saved reply, skipped for automations | `processor/conversation/utils.py` 612 to 620 |
+| Facts to create and IDs to delete chosen by the LLM | `routers/helpers.py` 994 to 1066, prompt in `processor/conversation/prompts.py` 1306 |
+| `UserMemory` linked to user and agent, not to a conversation | `src/khoj/database/models/__init__.py` 855 to 864 |
+| View, edit and delete memories | `src/khoj/routers/api_memories.py` |
+| Memory switch only sets `enable_memory`, saved facts stay | `src/khoj/routers/api.py` 218 to 238 |
+
+### Web search (diagram 6)
+
+| Fact | File and lines |
+|---|---|
+| Slash commands `/online`, `/webpage`, `/research` | `src/khoj/routers/helpers.py` 255 to 277 |
+| Research Mode switch adds `/research` to the message | `src/interface/web/app/components/chatInputArea/chatInputArea.tsx` 210 to 212 |
+| Web tools only offered when a search provider is set (here `KHOJ_SEARXNG_URL`) | `src/khoj/utils/helpers.py` 807, `routers/helpers.py` 388 |
+| Research loop, up to `KHOJ_RESEARCH_ITERATIONS` (default 5) rounds | `src/khoj/routers/research.py` 277, 476, 498 |
+| Search query prompt gets question, chat history, location, user name and memories | `routers/helpers.py` 548 to 600 |
+| SearXNG request with query and country code | `src/khoj/processor/tools/online_search.py` 320 to 333 |
+| Result pages only read when `KHOJ_AUTO_READ_WEBPAGE` is set | `online_search.py` 51, 137 to 139 |
+| Chat page looks up city, region and country at `https://ipapi.co/json` from the browser | `src/interface/web/app/common/utils.ts` 13 to 16, 44 to 51 |
+| Location sent with every chat message | `src/interface/web/app/chat/page.tsx` 217 to 221, 521 to 531 |
+
+### Other setups (diagram 1 variants)
+
+| Fact | File and lines |
+|---|---|
+| A chat model provider is only added when its environment variable is set (`OPENAI_BASE_URL` or `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`) | `src/khoj/utils/initialization.py` 45 to 47, 115, 141 |
+| All API key lines are commented out in `docker-compose.yml`, our override sets only Ollama | `docker-compose.yml` 89 to 91 |
+| Full question and answer written to the log after each turn | `src/khoj/processor/conversation/utils.py` 625 to 631 |
+| Log file `/root/.khoj/khoj.log` at DEBUG level, kept in volume `khoj_config` | `src/khoj/main.py` 141 to 146, `src/khoj/utils/cli.py` 14 |
+
+`1_deployment_simple_cloud.png` is based on Khoj's documentation only. We have not tested Khoj cloud and do not know which AI providers it uses.
+
 ## Not shown
 
 These features exist in the code but are off or unused with our configuration, so the diagrams leave them out.
@@ -118,4 +165,4 @@ These features exist in the code but are off or unused with our configuration, s
 - Paid search and scraper APIs (Serper, Exa, Firecrawl, Olostep, Google)
 - Email sending for automations (needs `RESEND_API_KEY`)
 - Notion and GitHub sync (only if configured)
-- Research mode, which repeats the tool loop of step 6 several times
+- Research mode in diagram 3 (it is shown in diagram 6)

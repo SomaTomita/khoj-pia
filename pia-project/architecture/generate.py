@@ -122,6 +122,15 @@ def deployment():
         models >> store() >> vol_models
 
 
+SIMPLE_GRAPH = {"fontsize": "22", "pad": "0.4", "nodesep": "0.9", "ranksep": "0.9", "splines": "spline", "dpi": "200"}
+
+
+def numbered(n):
+    edge = leaves(n)
+    edge._attrs["fontsize"] = "32"
+    return edge
+
+
 def deployment_simple():
     """Short version of diagram 1 for the report, numbered flows are explained in the text."""
     with Diagram(
@@ -129,7 +138,7 @@ def deployment_simple():
         filename="1_deployment_simple",
         show=False,
         direction="TB",
-        graph_attr={"fontsize": "22", "pad": "0.4", "nodesep": "0.9", "ranksep": "0.9", "splines": "spline", "dpi": "200"},
+        graph_attr=SIMPLE_GRAPH,
         node_attr={"fontsize": "15"},
         edge_attr={"fontsize": "20"},
     ):
@@ -155,15 +164,83 @@ def deployment_simple():
         server >> internal() >> sandbox
         server >> internal() >> search
 
-        def numbered(n):
-            edge = leaves(n)
-            edge._attrs["fontsize"] = "32"
-            return edge
+        search >> numbered("1") >> engines
+        server >> numbered("2") >> sites
+        server >> numbered("3") >> hf
+        server >> numbered("4") >> telemetry
+
+
+def deployment_simple_api():
+    """Same as deployment_simple, but with an AI provider API instead of Ollama.
+    Numbers 1 to 4 mean the same as in deployment_simple, 5 is new."""
+    with Diagram(
+        "Khoj with an AI provider API and data leaving the computer",
+        filename="1_deployment_simple_api",
+        show=False,
+        direction="TB",
+        graph_attr=SIMPLE_GRAPH,
+        node_attr={"fontsize": "15"},
+        edge_attr={"fontsize": "20"},
+    ):
+        with Cluster("User's computer", graph_attr={"fontsize": "16"}):
+            browser = User("Browser\n(no login)")
+
+            with Cluster("Docker", graph_attr={"fontsize": "16"}):
+                server = Fastapi("Khoj server\n+ background jobs")
+                db = Postgresql("Postgres\nnotes, chats,\nmemories")
+                sandbox = Python("Code sandbox")
+                search = Server("SearXNG")
+
+        with Cluster("Internet", graph_attr={"fontsize": "16"}):
+            engines = Internet("Search engines")
+            sites = Internet("Websites")
+            hf = Internet("Hugging Face")
+            telemetry = Internet("Khoj telemetry\nserver")
+            provider = Internet("AI provider\n(OpenAI, Anthropic,\nGoogle ...)")
+
+        browser >> local() >> server
+        server >> internal() >> db
+        server >> internal() >> sandbox
+        server >> internal() >> search
 
         search >> numbered("1") >> engines
         server >> numbered("2") >> sites
         server >> numbered("3") >> hf
         server >> numbered("4") >> telemetry
+        server >> numbered("5") >> provider
+
+
+def deployment_simple_cloud():
+    """Khoj cloud, from Khoj's documentation only (not tested).
+    Numbers 1, 2 and 5 mean the same as in the other two, 6 is new.
+    3 and 4 stay inside Khoj's own systems, so they are not shown."""
+    with Diagram(
+        "Khoj cloud and data leaving the computer (from documentation, not tested)",
+        filename="1_deployment_simple_cloud",
+        show=False,
+        direction="TB",
+        graph_attr=SIMPLE_GRAPH,
+        node_attr={"fontsize": "15"},
+        edge_attr={"fontsize": "20"},
+    ):
+        with Cluster("User's computer", graph_attr={"fontsize": "16"}):
+            browser = User("Browser\n(Khoj account)")
+
+        with Cluster("Internet", graph_attr={"fontsize": "16"}):
+            with Cluster("Khoj cloud", graph_attr={"fontsize": "16"}):
+                server = Fastapi("Khoj server\n+ background jobs")
+                db = Postgresql("Postgres\nnotes, chats,\nmemories, logs")
+
+            engines = Internet("Search engines")
+            sites = Internet("Websites")
+            provider = Internet("AI provider\nchosen by Khoj")
+
+        browser >> numbered("6") >> server
+        server >> internal() >> db
+
+        server >> numbered("1") >> engines
+        server >> numbered("2") >> sites
+        server >> numbered("5") >> provider
 
 
 def startup():
@@ -292,9 +369,203 @@ def content_indexing():
         embed >> internal("Entry: text chunk + vector, per user") >> db
 
 
+def memory_lifecycle():
+    with Diagram(
+        "5. How memories are written, read, used and deleted",
+        filename="5_memory",
+        show=False,
+        direction="TB",
+        graph_attr={**GRAPH, "ranksep": "0.5", "nodesep": "0.6"},
+        node_attr=NODE,
+        edge_attr=EDGE,
+    ):
+        browser = User("Browser")
+        ollama = Server("Ollama\nlocal LLM")
+        db = Postgresql("UserMemory table\nfact text + vector\nlinked to the user, not to a chat")
+
+        with Cluster("Read  (start of every chat message)\nrouters/api_chat.py 977 to 983"):
+            enabled_read = decision("memory on?\nais_memory_enabled()\ndatabase/adapters 1623\ndefault on")
+            recent = step("pull_memories()\nnewest 10 changed in the last 7 days\ndatabase/adapters 2295")
+            similar = step("search_memories()\nembed the question with gte-small (local)\nnearest 10 by vector distance\ndatabase/adapters 2332")
+            merged = step("relevant_memories\nboth lists without duplicates")
+
+        with Cluster("Use  (inside every prompt of this message)\nprocessor/conversation/utils.py 824 to 830"):
+            block = risk("memories added to the prompt\nas a list of date + fact")
+            calls = step("LLM calls that get the memories\npick tools (helpers 362)\nwrite web search queries (helpers 548)\npick web pages (helpers 479)\nsummarise web pages (helpers 679)\nwrite code, diagrams, image prompts\nfinal answer (helpers 1902)")
+
+        with Cluster("Write  (after every reply, not for automations)\nprocessor/conversation/utils.py 612 to 620"):
+            enabled_write = decision("memory on?")
+            extract = risk("extract_facts_from_query()   [LLM]\nrouters/helpers.py 994\ninput: this question and reply\n+ the memories read above\noutput: facts to create, IDs to delete")
+            save = step("save_memory()\nembed the fact (local)\ndatabase/adapters 2311")
+            log = risk("log line 'Creating memory: <fact>'\n~/.khoj/khoj.log")
+
+        with Cluster("Change or delete"):
+            ui = step("Settings, Your Memories\nGET, PUT, DELETE /api/memories\nrouters/api_memories.py")
+            switch = step("Settings switch\nPATCH /api/user/memory\nrouters/api.py 218\nstops use, keeps saved facts")
+            chat_delete = risk("deleting a chat\ndoes not delete its facts")
+            account = step("deleting the user\ndeletes all facts (CASCADE)")
+
+        browser >> local("message") >> enabled_read
+        enabled_read >> Edge(label="yes") >> recent >> merged
+        enabled_read >> Edge(label="yes") >> similar >> merged
+        db >> side(internal()) >> recent
+        db >> side(internal()) >> similar
+        merged >> block >> calls
+        calls >> local("prompts") >> ollama
+        calls >> Edge(label="after the reply") >> enabled_write
+        enabled_write >> Edge(label="yes") >> extract
+        extract >> side(local()) >> ollama
+        extract >> Edge(label="create") >> save >> internal() >> db
+        extract >> side(internal("delete IDs")) >> db
+        save >> log
+        browser >> side(local()) >> ui
+        ui >> side(internal()) >> db
+        browser >> side(local()) >> switch
+        ui - Edge(style="invis") - switch
+        chat_delete - Edge(style="invis") - account
+
+
+def web_search():
+    with Diagram(
+        "6. When Khoj searches the web and what leaves the computer",
+        filename="6_web_search",
+        show=False,
+        direction="TB",
+        graph_attr={**GRAPH, "ranksep": "0.6", "nodesep": "0.6"},
+        node_attr=NODE,
+        edge_attr=EDGE,
+    ):
+        with Cluster("Browser  (chat page)"):
+            browser = User("User types a message")
+            locate = risk("on page load, the page asks ipapi.co\nfor city, region and country\nfrom the user's IP address\ninterface/web/app/common/utils.ts 13 to 16")
+            research_switch = step("Research Mode switch on\nadds '/research' to the message\nchatInputArea.tsx 212")
+
+        with Cluster("Khoj server  (routers/api_chat.py event_generator)"):
+            command = decision("starts with a command?\nget_conversation_command()\nrouters/helpers.py 255")
+            enabled = decision("web search set up?\nis_web_search_enabled()\nutils/helpers.py 807\nyes here, KHOJ_SEARXNG_URL is set")
+            pick = step("aget_data_sources_and_output_format()   [LLM]\nrouters/helpers.py 362\nprompt: question, last 6 messages,\nmemories, attached files\nLLM chooses notes, online, webpage, code ...")
+            research = step("research()  routers/research.py 476\napick_next_tool()   [LLM]  line 277\nup to 5 rounds (KHOJ_RESEARCH_ITERATIONS)\neach round may search or read pages")
+
+            with Cluster("online  (processor/tools/online_search.py search_online() 56)"):
+                queries = risk("generate_online_subqueries()   [LLM]\nrouters/helpers.py 548\nprompt: question, chat history, location,\nuser name if set, memories\nwrites up to 3 search queries")
+                searx = step("search_with_searxng()  line 320\nsends each query + country code\nresults are snippets only\n(pages are not read unless KHOJ_AUTO_READ_WEBPAGE)")
+
+            with Cluster("webpage  (read_webpages() 440)"):
+                urls = step("infer_webpage_urls()   [LLM]\nrouters/helpers.py 479\nLLM picks the URL to read")
+                scrape = step("scrape_webpage_with_fallback()  line 518\ndirect scraper (no API key set)")
+                extract = step("extract_relevant_info()   [LLM]\nrouters/helpers.py 679\nsummarise the page for the question")
+
+            answer = terminal("results go into the final answer prompt")
+
+        search = Server("SearXNG container")
+
+        with Cluster("Internet"):
+            ipapi = Internet("ipapi.co")
+            engines = Internet("search engines")
+            sites = Internet("websites")
+
+        browser >> local("message + city, region,\ncountry, timezone") >> command
+        locate >> leaves("user's IP address") >> ipapi
+        research_switch >> local() >> command
+
+        command >> Edge(label="/online") >> queries
+        command >> Edge(label="/webpage") >> urls
+        command >> Edge(label="/research") >> research
+        command >> Edge(label="none") >> enabled
+        enabled >> Edge(label="yes, web tools offered") >> pick
+        enabled >> Edge(label="no, without web tools", style="dotted") >> pick
+        pick >> Edge(label="online") >> queries
+        pick >> Edge(label="webpage") >> urls
+        pick >> Edge(label="neither", style="dotted") >> answer
+        research >> Edge(label="search_web") >> queries
+        research >> Edge(label="read_webpage") >> urls
+
+        queries >> searx >> internal("search queries,\ncountry code") >> search
+        search >> leaves("search queries") >> engines
+        urls >> scrape >> leaves("page request\nfrom the user's IP") >> sites
+        scrape >> extract
+        searx >> answer
+        extract >> answer
+
+
+def code_map():
+    with Diagram(
+        "7. Where things live in the code (src/khoj)",
+        filename="7_code_map",
+        show=False,
+        direction="LR",
+        graph_attr={**GRAPH, "ranksep": "1.0", "nodesep": "0.4"},
+        node_attr=NODE,
+        edge_attr=EDGE,
+    ):
+        browser = User("Browser\n(src/interface/web)")
+
+        with Cluster("start"):
+            main = step("main.py\nDjango setup, migrations,\nscheduler, starts the server")
+            configure = step("configure.py\nlogin check, anonymous user,\nroutes, scheduled jobs,\ntelemetry upload")
+            init = step("utils/initialization.py\nfirst start: admin user,\nOllama models, defaults")
+
+        with Cluster("routers/  (HTTP endpoints)"):
+            chat = step("api_chat.py\nPOST /api/chat\nevent_generator() runs one message")
+            content = step("api_content.py\nupload and index files")
+            memories_api = step("api_memories.py\nview, edit, delete memories")
+            api = step("api.py\nsettings, memory switch")
+            research = step("research.py\nresearch mode loop")
+            helpers = risk("helpers.py\nLLM steps: pick tools, write queries,\nextract memories, final answer,\ntelemetry record")
+
+        with Cluster("processor/  (the work)"):
+            conv = step("conversation/utils.py\nbuild prompts, save chat,\nstart memory update")
+            prompts = step("conversation/prompts.py\nall prompt texts")
+            llm = step("conversation/openai/utils.py\ncalls the model\nthrough the OpenAI API")
+            online = step("tools/online_search.py\nweb search, read pages")
+            code = step("tools/run_code.py\nsend code to the sandbox")
+            files = step("content/\nturn files into entries")
+            embed = step("embeddings.py\nlocal embedding and\nrerank models")
+
+        with Cluster("search and data"):
+            text_search = step("search_type/text_search.py\nvector search of notes")
+            adapters = step("database/adapters/__init__.py\nall database queries")
+            models = step("database/models/__init__.py\ntables: chats, files,\nentries, memories, users")
+
+        with Cluster("outside the server process"):
+            ollama = Server("Ollama")
+            sandbox = Python("Terrarium sandbox")
+            searx = Server("SearXNG")
+            db = Postgresql("Postgres")
+
+        browser >> local() >> chat
+        browser >> local() >> content
+        browser >> local() >> memories_api
+        browser >> local() >> api
+        main >> configure
+        main >> init
+        chat >> helpers
+        chat >> research >> helpers
+        chat >> online
+        chat >> code
+        chat >> text_search
+        helpers >> conv >> llm >> local("prompts") >> ollama
+        helpers >> prompts
+        online >> internal() >> searx
+        code >> internal() >> sandbox
+        content >> files >> embed
+        text_search >> embed
+        text_search >> adapters
+        memories_api >> adapters
+        api >> adapters
+        conv >> adapters
+        adapters >> internal() >> db
+        adapters - Edge(style="dotted") - models
+
+
 if __name__ == "__main__":
     deployment()
     deployment_simple()
+    deployment_simple_api()
+    deployment_simple_cloud()
     startup()
     chat_request()
     content_indexing()
+    memory_lifecycle()
+    web_search()
+    code_map()
