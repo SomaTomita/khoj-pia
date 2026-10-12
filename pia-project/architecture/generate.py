@@ -227,7 +227,7 @@ def deployment_simple_cloud():
             browser = User("Browser\n(Khoj account)")
 
         with Cluster("Internet", graph_attr={"fontsize": "16"}):
-            with Cluster("Khoj cloud", graph_attr={"fontsize": "16"}):
+            with Cluster("Khoj cloud", graph_attr={"fontsize": "16", "labelloc": "b"}):
                 server = Fastapi("Khoj server\n+ background jobs")
                 db = Postgresql("Postgres\nnotes, chats,\nmemories, logs")
 
@@ -386,15 +386,15 @@ def memory_lifecycle():
         with Cluster("Read  (start of every chat message)\nrouters/api_chat.py 977 to 983"):
             enabled_read = decision("memory on?\nais_memory_enabled()\ndatabase/adapters 1623\ndefault on")
             recent = step("pull_memories()\nnewest 10 changed in the last 7 days\ndatabase/adapters 2295")
-            similar = step("search_memories()\nembed the question with gte-small (local)\nnearest 10 by vector distance\ndatabase/adapters 2332")
+            similar = step("search_memories()\nembed the question with gte-small (local)\nnearest 10 by vector distance\nwithin a distance threshold\ndatabase/adapters 2332")
             merged = step("relevant_memories\nboth lists without duplicates")
 
-        with Cluster("Use  (inside every prompt of this message)\nprocessor/conversation/utils.py 824 to 830"):
-            block = risk("memories added to the prompt\nas a list of date + fact")
+        with Cluster("Use"):
+            block = risk("memories added to every prompt of this message\nas a list of date + fact\nprocessor/conversation/utils.py 824 to 830")
             calls = step("LLM calls that get the memories\npick tools (helpers 362)\nwrite web search queries (helpers 548)\npick web pages (helpers 479)\nsummarise web pages (helpers 679)\nwrite code, diagrams, image prompts\nfinal answer (helpers 1902)")
 
-        with Cluster("Write  (after every reply, not for automations)\nprocessor/conversation/utils.py 612 to 620"):
-            enabled_write = decision("memory on?")
+        with Cluster("Write"):
+            enabled_write = decision("memory on?\nafter every reply, not for automations\nprocessor/conversation/utils.py 612 to 620")
             extract = risk("extract_facts_from_query()   [LLM]\nrouters/helpers.py 994\ninput: this question and reply\n+ the memories read above\noutput: facts to create, IDs to delete")
             save = step("save_memory()\nembed the fact (local)\ndatabase/adapters 2311")
             log = risk("log line 'Creating memory: <fact>'\n~/.khoj/khoj.log")
@@ -459,7 +459,7 @@ def web_search():
 
         search = Server("SearXNG container")
 
-        with Cluster("Internet"):
+        with Cluster("Internet", graph_attr={"labelloc": "b"}):
             ipapi = Internet("ipapi.co")
             engines = Internet("search engines")
             sites = Internet("websites")
