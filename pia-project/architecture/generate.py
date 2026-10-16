@@ -143,7 +143,7 @@ def deployment_simple():
         edge_attr={"fontsize": "20"},
     ):
         with Cluster("User's computer", graph_attr={"fontsize": "16"}):
-            browser = User("Browser\n(no login)")
+            browser = User("Browser\nKhoj web app\n(no login)")
             ollama = Server("Ollama\nlocal LLM\ngemma3:4b")
 
             with Cluster("Docker", graph_attr={"fontsize": "16"}):
@@ -152,11 +152,12 @@ def deployment_simple():
                 sandbox = Python("Code sandbox")
                 search = Server("SearXNG")
 
-        with Cluster("Internet", graph_attr={"fontsize": "16"}):
-            engines = Internet("Search engines")
+        with Cluster("Internet", graph_attr={"fontsize": "16", "labelloc": "b"}):
+            engines = Internet("Search engines\n(+ google.com check)")
             sites = Internet("Websites")
-            hf = Internet("Hugging Face")
+            downloads = Internet("Hugging Face, OpenAI\n(model files)")
             telemetry = Internet("Khoj telemetry\nserver")
+            web_app_services = Internet("ipapi.co, Chatwoot,\nGoogle favicons")
 
         browser >> local() >> server
         server >> local("prompts") >> ollama
@@ -166,13 +167,14 @@ def deployment_simple():
 
         search >> numbered("1") >> engines
         server >> numbered("2") >> sites
-        server >> numbered("3") >> hf
+        server >> numbered("3") >> downloads
         server >> numbered("4") >> telemetry
+        browser >> numbered("5") >> web_app_services
 
 
 def deployment_simple_api():
     """Same as deployment_simple, but with an AI provider API instead of Ollama.
-    Numbers 1 to 4 mean the same as in deployment_simple, 5 is new."""
+    Numbers 1 to 5 mean the same as in deployment_simple, 6 is new."""
     with Diagram(
         "Khoj with an AI provider API and data leaving the computer",
         filename="1_deployment_simple_api",
@@ -183,7 +185,7 @@ def deployment_simple_api():
         edge_attr={"fontsize": "20"},
     ):
         with Cluster("User's computer", graph_attr={"fontsize": "16"}):
-            browser = User("Browser\n(no login)")
+            browser = User("Browser\nKhoj web app\n(no login)")
 
             with Cluster("Docker", graph_attr={"fontsize": "16"}):
                 server = Fastapi("Khoj server\n+ background jobs")
@@ -191,11 +193,12 @@ def deployment_simple_api():
                 sandbox = Python("Code sandbox")
                 search = Server("SearXNG")
 
-        with Cluster("Internet", graph_attr={"fontsize": "16"}):
-            engines = Internet("Search engines")
+        with Cluster("Internet", graph_attr={"fontsize": "16", "labelloc": "b"}):
+            engines = Internet("Search engines\n(+ google.com check)")
             sites = Internet("Websites")
-            hf = Internet("Hugging Face")
+            downloads = Internet("Hugging Face, OpenAI\n(model files)")
             telemetry = Internet("Khoj telemetry\nserver")
+            web_app_services = Internet("ipapi.co, Chatwoot,\nGoogle favicons")
             provider = Internet("AI provider\n(OpenAI, Anthropic,\nGoogle ...)")
 
         browser >> local() >> server
@@ -205,15 +208,17 @@ def deployment_simple_api():
 
         search >> numbered("1") >> engines
         server >> numbered("2") >> sites
-        server >> numbered("3") >> hf
+        server >> numbered("3") >> downloads
         server >> numbered("4") >> telemetry
-        server >> numbered("5") >> provider
+        browser >> numbered("5") >> web_app_services
+        server >> numbered("6") >> provider
 
 
 def deployment_simple_cloud():
     """Khoj cloud, from Khoj's documentation only (not tested).
-    Numbers 1, 2 and 5 mean the same as in the other two, 6 is new.
-    3 and 4 stay inside Khoj's own systems, so they are not shown."""
+    Numbers 1, 2 and 6 mean the same as in the other two, 7 is new.
+    3 and 4 stay inside Khoj's own systems, so they are not shown.
+    5 comes from the web app and was only observed locally, so it is not shown."""
     with Diagram(
         "Khoj cloud and data leaving the computer (from documentation, not tested)",
         filename="1_deployment_simple_cloud",
@@ -235,12 +240,12 @@ def deployment_simple_cloud():
             sites = Internet("Websites")
             provider = Internet("AI provider\nchosen by Khoj")
 
-        browser >> numbered("6") >> server
+        browser >> numbered("7") >> server
         server >> internal() >> db
 
         server >> numbered("1") >> engines
         server >> numbered("2") >> sites
-        server >> numbered("5") >> provider
+        server >> numbered("6") >> provider
 
 
 def startup():

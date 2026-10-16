@@ -5,9 +5,9 @@ Diagrams of how Khoj starts and processes data, generated with [diagrams](https:
 | File | Shows |
 |---|---|
 | `1_deployment.png` | Containers, host services, volumes and every network flow |
-| `1_deployment_simple.png` | Short version for the report, local model (our setup), numbered red arrows 1 to 4 |
-| `1_deployment_simple_api.png` | Same, with an AI provider API instead of Ollama, adds red arrow 5 (prompts) |
-| `1_deployment_simple_cloud.png` | Khoj cloud, from documentation only, red arrow 6 (everything goes to Khoj), 3 and 4 not shown |
+| `1_deployment_simple.png` | Short version for the report, local model (our setup), numbered red arrows 1 to 4 from the Khoj server and 5 from the Khoj web app in the browser |
+| `1_deployment_simple_api.png` | Same, with an AI provider API instead of Ollama, adds red arrow 6 (prompts) |
+| `1_deployment_simple_cloud.png` | Khoj cloud, from documentation only, red arrow 7 (everything goes to Khoj), 3 to 5 not shown |
 | `2_startup.png` | What happens from `docker compose up` until the server listens |
 | `3_chat_request.png` | The steps of one chat message (`POST /api/chat`) |
 | `4_content_indexing.png` | How uploaded notes and documents are stored and indexed |
