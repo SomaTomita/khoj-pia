@@ -14,8 +14,9 @@ Diagrams of how Khoj starts and processes data, generated with [diagrams](https:
 | `5_memory.png` | How memories are written, read, used in prompts and deleted |
 | `6_web_search.png` | When Khoj searches the web and what leaves the computer |
 | `7_code_map.png` | Which file in `src/khoj` does what (for finding code, not for the report) |
+| `8_telemetry_dfd.png` | Data flow diagram of the telemetry subsystem, with the paths covered by `tests/test_pia_telemetry.py` marked T1 to T5, in the colours of diagrams 1 to 6 |
 
-To regenerate, run `python3 generate.py` in this folder (needs Graphviz and `pip install diagrams`).
+To regenerate diagrams 1 to 7, run `python3 generate.py` in this folder (needs Graphviz and `pip install diagrams`). Diagram 8 is plain Graphviz with fixed positions: `neato -Tpng -Gdpi=200 8_telemetry_dfd.dot -o 8_telemetry_dfd.png`.
 
 ## What version this describes
 
@@ -97,6 +98,50 @@ In diagrams 3, 5 and 6, `[LLM]` marks a step that sends a prompt to Ollama. In d
 | Telemetry record fields: user agent, referer, host, user UUID (`server_id`), subscription, client | `routers/helpers.py` 197 to 232 |
 | Upload every 2 min to `https://khoj.beta.haletic.com/v1/telemetry`, list only cleared after a successful upload | `configure.py` 433 to 456, `utils/constants.py` 12 |
 | Telemetry off only with `KHOJ_TELEMETRY_DISABLE` | `utils/state.py` 33 |
+
+### Telemetry (diagram 8)
+
+Notation follows the course data flow diagrams: rectangle = external entity, circle = process, two parallel lines = data store, DFn = data flow, dashed rounded box = trust boundary. Colours as in the other diagrams: red = leaves the computer, blue = inside the server, green = from the browser. Red text marks fields that a failing test found in the payload. T1 to T5 name the test groups below.
+
+| Element | File and lines (checked in this checkout) |
+|---|---|
+| P1 endpoint handlers: `get_shared_chat` (`get_shared_chat_history`), `fork_public_conversation` (metadata `forked_conversation` = public slug), `update_phone_number` (metadata `phone_number`) | `src/khoj/routers/api_chat.py` 373, 419 to 427; `src/khoj/routers/api_phone.py` 31 to 37 |
+| P1 `chat` event, metadata command, agent, cost, latency | `api_chat.py` 917 to 925 |
+| P2 `update_telemetry_state()`: user agent, referer, host, `server_id` = user UUID, subscription, client app, then caller metadata | `src/khoj/routers/helpers.py` 197 to 231 |
+| P2 `log_telemetry()`: returns `[]` when disabled, uses `get_server_id()` when `server_id` is empty, adds type, version, OS, timestamp, api, client | `src/khoj/utils/helpers.py` 273 to 304 |
+| DS4 installation ID file `~/.khoj/env` | `src/khoj/utils/helpers.py` 230 to 270, `utils/constants.py` 11 |
+| DS3 opt-out flag from `KHOJ_TELEMETRY_DISABLE`, DS2 queue | `src/khoj/utils/state.py` 32, 33 |
+| P3 and P4 `upload_telemetry()` every 2 min: stops if disabled or empty, logs the full queue at DEBUG, stringifies fields, POSTs the list, clears the queue only on success | `src/khoj/configure.py` 433 to 456 |
+| E3 endpoint `https://khoj.beta.haletic.com/v1/telemetry` | `src/khoj/utils/constants.py` 12 |
+
+Flows (for the table under the figure in the report):
+
+| Flow | From, to | Content | Tests |
+|---|---|---|---|
+| DF1 | E1 to P1 | HTTP request: shared-chat URL or fork request, phone number, headers User-Agent, Referer, Host | T3 T4 T5 |
+| DF2 | P1 to DS1 | copy of the shared chat as a private chat; phone number saved as unverified | T3 T4 |
+| DF3 | P1 to P2 | call with API name, client, user agent, referer (full URL including the shared slug), host, metadata (`forked_conversation` = slug, or `phone_number`) | T2 T3 T4 T5 |
+| DF4 | DS1 to P2 | user UUID (becomes `server_id`), subscription, client app name | T2 T4 |
+| DF5 | P2 to DS2 | record: type, version, OS, time, user agent, referer, host, `server_id`, subscription, client, API, metadata | T2 T3 T4 T5 |
+| DF6 | DS2 to P4 | all queued records | T1 |
+| DF7 | DS3 to P4 | opt-out flag; if set, the upload stops | T1 |
+| DF8 | P4 to E3 | HTTPS POST with the JSON list of records | T1 to T5 |
+
+Left out of the figure to keep it readable: the operator who sets `KHOJ_TELEMETRY_DISABLE` (DS3 is filled from this variable at start-up); the scheduler that calls `upload_telemetry()` every 2 minutes (shown as "every 2 min" on P4); the opt-out check inside P2 (`log_telemetry()` returns `[]` when disabled); the installation-ID file `~/.khoj/env` (used for `server_id` only when no user is logged in, replaced by a fixed value in T3 to T5); the full queue written to `khoj.log` at DEBUG level before each upload (no test); the response to the user; the HTTP status check before the queue is cleared.
+
+How the tests in `tests/test_pia_telemetry.py` attach to the diagram. Every test observes the payload at DF8 by mocking `requests.post`, so nothing leaves the machine.
+
+| Group | Cases | Enters at | Also checks | Result on the original backend |
+|---|---|---|---|---|
+| T1 opt-out | 2 (`disabled` False and True) | queue DS2 and flag DS3 are set directly | POST made once when enabled, never when disabled | both pass |
+| T2 identifiers | 2 (`user_uuid`, `conversation_id`) | DF3, `update_telemetry_state()` called with a synthetic user and a referer containing a conversation ID | the UUID or ID must not appear in the payload | both fail (`server_id`, `referer`) |
+| T3 fork | 1 | DF1, `fork_public_conversation()` | DS1 holds a copy of the shared messages (DF2), queue empty after upload | fails (`forked_conversation` slug contains the question words) |
+| T4 phone | 1 | DF1, `update_phone_number()` with OTP sending mocked | DS1 stores the number as unverified (DF2), two uploads, events joined by `server_id` | fails (number joined to earlier events) |
+| T5 shared view | 1 | DF1, `get_shared_chat()` | response still carries the messages | fails (`referer` contains the shared URL) |
+
+The Postgres database (DS1) is a real temporary test database in T3 to T5. The installation ID file is replaced by a fixed value in T3 to T5 so that the tests do not create `~/.khoj/env`. Red text in the diagram marks the fields that the failing cases found in the payload.
+
+Suggested caption for the report: *Figure 2.Telemetry.DFD. Data flow diagram of Khoj's telemetry. Red text marks fields that the failing tests found in the outgoing payload. T1 to T5 mark the paths covered by the automated tests: T1 opt-out, T2 identifiers, T3 fork, T4 phone, T5 shared view.*
 
 ### Content indexing (diagram 4)
 
