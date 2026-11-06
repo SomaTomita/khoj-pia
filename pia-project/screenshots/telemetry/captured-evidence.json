@@ -1,0 +1,72 @@
+{
+  "shared_view": {
+    "telemetry_type": "api",
+    "server_version": "0.1.dev5190",
+    "os": "Darwin",
+    "timestamp": "2026-11-05 16:01:40",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36",
+    "referer": "http://127.0.0.1:42111/share/chat/pia-health-example-i-have-type-2-diabetes-ef200a85",
+    "host": "127.0.0.1:42111",
+    "server_id": "0848af8f[redacted]",
+    "subscription_type": "standard",
+    "is_recurring": false,
+    "client_id": "default",
+    "api": "get_shared_chat_history",
+    "client": "web"
+  },
+  "shared_fork": {
+    "telemetry_type": "api",
+    "server_version": "0.1.dev5190",
+    "os": "Darwin",
+    "timestamp": "2026-11-05 16:02:22",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36",
+    "referer": "http://127.0.0.1:42111/share/chat/pia-health-example-i-have-type-2-diabetes-ef200a85",
+    "host": "127.0.0.1:42111",
+    "server_id": "0848af8f[redacted]",
+    "subscription_type": "standard",
+    "is_recurring": false,
+    "client_id": "default",
+    "forked_conversation": "pia-health-example-i-have-type-2-diabetes-ef200a85",
+    "api": "fork_public_conversation"
+  },
+  "earlier_usage": {
+    "telemetry_type": "api",
+    "server_version": "0.1.dev5190",
+    "os": "Darwin",
+    "timestamp": "2026-11-05 15:58:30",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36",
+    "referer": "http://127.0.0.1:42111/chat",
+    "host": "127.0.0.1:42111",
+    "server_id": "0848af8f[redacted]",
+    "subscription_type": "standard",
+    "is_recurring": false,
+    "client_id": "default",
+    "api": "chat_sessions"
+  },
+  "phone_registration": {
+    "telemetry_type": "api",
+    "server_version": "0.1.dev5190",
+    "os": "Darwin",
+    "timestamp": "2026-11-05 16:03:31",
+    "user_agent": "unknown",
+    "referer": "unknown",
+    "host": "unknown",
+    "server_id": "0848af8f[redacted]",
+    "subscription_type": "standard",
+    "is_recurring": false,
+    "client_id": "default",
+    "phone_number": "+447700900123",
+    "api": "set_phone_number",
+    "client": "web"
+  },
+  "db_checks": {
+    "fork_id": "62ca20f2[redacted]",
+    "copied_messages": [
+      "PIA health example: I have type 2 diabetes.",
+      "This is a fictional conversation for privacy testing."
+    ],
+    "account_uuid": "0848af8f[redacted]",
+    "submitted_phone": "+447700900123",
+    "verified_phone_number": false
+  }
+}

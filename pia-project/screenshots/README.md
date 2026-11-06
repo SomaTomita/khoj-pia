@@ -11,3 +11,7 @@ Screenshots of Khoj built from source (`BUILD_FROM_SOURCE=1 ./pia-project/setup.
 | `2026-10-10-5-memories-saved-automatically.png` | Settings, "Your Memories" with the facts Khoj saved from that chat | Threat model, memory |
 
 Screenshot 3 is a rendering of real command output from this machine, not a screenshot of a terminal window.
+
+## Telemetry runtime evidence
+
+See [telemetry/README.md](telemetry/README.md) for the 2026-11-05 browser captures, received HTTP payloads, report captions and validation limits. These supplement the three additional telemetry tests. Payload images are renderings of actual captured data; they are labelled separately from Khoj UI screenshots.
