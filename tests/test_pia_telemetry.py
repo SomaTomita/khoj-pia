@@ -1,16 +1,13 @@
-import pytest
 import json
-
-from unittest.mock import Mock
-
 from types import SimpleNamespace
-
+from unittest.mock import Mock
 from uuid import UUID
 
-from khoj import configure
-from khoj.utils import state
-from khoj.routers.helpers import update_telemetry_state
+import pytest
 
+from khoj import configure
+from khoj.routers.helpers import update_telemetry_state
+from khoj.utils import state
 
 
 @pytest.mark.parametrize("disabled", [False, True])
@@ -33,6 +30,7 @@ def test_telemetry_upload_respects_disable_setting(monkeypatch, disabled):
             configure.constants.telemetry_server,
             json=[event],
         )
+
 
 @pytest.mark.parametrize(
     "identifier",
@@ -68,10 +66,7 @@ def test_outgoing_telemetry_excludes_identifiers(monkeypatch, identifier):
         client="web",
         user_agent="privacy-test",
         host="localhost:42110",
-        referer=(
-            "http://localhost:42110/chat"
-            f"?conversationId={conversation_id}"
-        ),
+        referer=(f"http://localhost:42110/chat?conversationId={conversation_id}"),
     )
 
     # Exercise the real uploader.
@@ -86,6 +81,4 @@ def test_outgoing_telemetry_excludes_identifiers(monkeypatch, identifier):
         "conversation_id": conversation_id,
     }[identifier]
 
-    assert forbidden_value not in payload, (
-        f"Privacy violation: {identifier} appears in outgoing telemetry"
-    )
+    assert forbidden_value not in payload, f"Privacy violation: {identifier} appears in outgoing telemetry"

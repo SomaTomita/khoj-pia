@@ -1,6 +1,6 @@
 # pia-project
 
-Our group's work for the Privacy and Big Data PIA assignment (KU Leuven, H00Y3a). This repository is a private copy of [Khoj](https://github.com/khoj-ai/khoj). Everything we add lives in this folder, so it stays separate from Khoj's own files.
+Our group's work for the Privacy and Big Data PIA assignment (KU Leuven, H00Y3a). This repository is a private copy of [Khoj](https://github.com/khoj-ai/khoj). Project documents and supporting scripts live in this folder. Privacy tests live in the repository's `tests/` folder so they run with Khoj's test framework.
 
 ## Where we change things
 
@@ -25,7 +25,7 @@ Nothing else in the repository is touched, including Khoj's `docker-compose.yml`
 ## Rules
 
 1. **Our files go in `pia-project/`.** Do not add files elsewhere in the repository, except for the two cases below.
-2. **Privacy tests go in Khoj's `tests/`**, because they must run with Khoj's own test framework. Name them `tests/test_pia_*.py` so they stand out from Khoj's tests.
+2. **Privacy tests go in Khoj's `tests/`**, because they must run with Khoj's own test framework. Name them `tests/test_pia_*.py` so they stand out from Khoj's tests. Save new tests there, not in `pia-project/`. Add telemetry cases to `tests/test_pia_telemetry.py`.
 3. **Fixes go in Khoj's `src/`**, as small as possible. Every change outside `pia-project/` and `tests/test_pia_*.py` must be listed in the report.
 4. **Do not edit `docker-compose.yml`.** Local settings (the Ollama connection and the model) go in `docker-compose.override.yml`, which `setup.sh` writes and Docker Compose loads on top. `setup.sh` also adds it to `.git/info/exclude`, so it never shows up in `git status`.
 5. **The analysed version is upstream commit `ae229ca8`.** Diagrams, line numbers and tests refer to this commit. Do not pull newer upstream changes without agreeing as a group.
