@@ -101,7 +101,7 @@ In diagrams 3, 5 and 6, `[LLM]` marks a step that sends a prompt to Ollama. In d
 
 ### Telemetry (diagram 8)
 
-Notation follows the course data flow diagrams: rectangle = external entity, circle = process, two parallel lines = data store, DFn = data flow, dashed rounded box = trust boundary. Colours as in the other diagrams: red = leaves the computer, blue = inside the server, green = from the browser. Red text marks fields that a failing test found in the payload. T1 to T5 name the test groups below.
+Notation follows the course data flow diagrams: rectangle = external entity, circle = process, two parallel lines = data store, DFn = data flow, dashed rounded box = trust boundary (the local Khoj deployment: server, Postgres and queue). Colours as in the other diagrams: red = leaves the computer, blue = inside the server, green = from the browser. Red text marks fields that a failing test found in the payload. T1 to T5 name the test groups below.
 
 | Element | File and lines (checked in this checkout) |
 |---|---|
@@ -126,8 +126,9 @@ Flows (for the table under the figure in the report):
 | DF6 | DS2 to P4 | all queued records | T1 |
 | DF7 | DS3 to P4 | opt-out flag; if set, the upload stops | T1 |
 | DF8 | P4 to E3 | HTTPS POST with the JSON list of records | T1 to T5 |
+| DF9 | DS3 to P2 | opt-out flag; if set, `log_telemetry()` returns `[]` and no record is built | none |
 
-Left out of the figure to keep it readable: the operator who sets `KHOJ_TELEMETRY_DISABLE` (DS3 is filled from this variable at start-up); the scheduler that calls `upload_telemetry()` every 2 minutes (shown as "every 2 min" on P4); the opt-out check inside P2 (`log_telemetry()` returns `[]` when disabled); the installation-ID file `~/.khoj/env` (used for `server_id` only when no user is logged in, replaced by a fixed value in T3 to T5); the full queue written to `khoj.log` at DEBUG level before each upload (no test); the response to the user; the HTTP status check before the queue is cleared.
+Left out of the figure to keep it readable: the operator who sets `KHOJ_TELEMETRY_DISABLE` (DS3 is filled from this variable at start-up); the scheduler that calls `upload_telemetry()` every 2 minutes (shown as "every 2 min" on P4); the installation-ID file `~/.khoj/env` (used for `server_id` only when no user is logged in, replaced by a fixed value in T3 to T5); the full queue written to `khoj.log` at DEBUG level before each upload (no test); the response to the user; the HTTP status check before the queue is cleared.
 
 How the tests in `tests/test_pia_telemetry.py` attach to the diagram. Every test observes the payload at DF8 by mocking `requests.post`, so nothing leaves the machine.
 
