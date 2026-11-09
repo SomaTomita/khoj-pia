@@ -15,8 +15,9 @@ Diagrams of how Khoj starts and processes data, generated with [diagrams](https:
 | `6_web_search.png` | When Khoj searches the web and what leaves the computer |
 | `7_code_map.png` | Which file in `src/khoj` does what (for finding code, not for the report) |
 | `8_telemetry_dfd.png` | Data flow diagram of the telemetry subsystem, with the paths covered by `tests/test_pia_telemetry.py` marked T1 to T5, in the colours of diagrams 1 to 6 |
+| `9_memory_dfd.png` | Data flow diagram of long-term memory, with the paths covered by the memory tests marked M1 to M5, in the colours of diagrams 1 to 6 |
 
-To regenerate diagrams 1 to 7, run `python3 generate.py` in this folder (needs Graphviz and `pip install diagrams`). Diagram 8 is plain Graphviz with fixed positions: `neato -Tpng -Gdpi=200 8_telemetry_dfd.dot -o 8_telemetry_dfd.png`.
+To regenerate diagrams 1 to 7, run `python3 generate.py` in this folder (needs Graphviz and `pip install diagrams`). Diagrams 8 and 9 are plain Graphviz with fixed positions: `neato -Tpng -Gdpi=200 8_telemetry_dfd.dot -o 8_telemetry_dfd.png` and `neato -Tpng -Gdpi=150 9_memory_dfd.dot -o 9_memory_dfd.png`.
 
 ## What version this describes
 
@@ -175,6 +176,58 @@ Suggested caption for the report: *Figure 2.Telemetry.DFD. Data flow diagram of 
 | `UserMemory` linked to user and agent, not to a conversation | `src/khoj/database/models/__init__.py` 855 to 864 |
 | View, edit and delete memories | `src/khoj/routers/api_memories.py` |
 | Memory switch only sets `enable_memory`, saved facts stay | `src/khoj/routers/api.py` 218 to 238 |
+
+### Memory data flow (diagram 9)
+
+Notation and colours as for diagram 8. M1 to M5 name the memory tests below.
+
+| Element | File and lines (checked in this checkout) |
+|---|---|
+| E1 in anonymous mode: server started with `--host="0.0.0.0" --anonymous-mode`, port `42110:42110` published | `docker-compose.yml` 125, 49 to 54 |
+| Anonymous mode maps every request to the `default` account | `src/khoj/configure.py` 217 to 228 |
+| P4 memory API: list, delete, edit; only requires the "authenticated" credential | `src/khoj/routers/api_memories.py` |
+| P5 memory switch only sets `enable_memory`; choosing a chat model creates the settings row with `enable_memory=True` | `src/khoj/routers/api.py` 218 to 238; `database/adapters/__init__.py` 1608 to 1611; `database/models/__init__.py` 645 |
+| DS3 on or off, decided from server `memory_mode` and the user's `enable_memory` | `database/adapters/__init__.py` 1662 to 1696 |
+| P1 reads memories before answering when memory is on (DF5, DF8) | `src/khoj/routers/api_chat.py` 977 to 983 |
+| P2 `ai_update_memories()`: skipped when memory is off; saves and deletes what the model returns; writes `Creating memory: <fact>` to the log (DF11) | `src/khoj/routers/helpers.py` 1038 to 1066 |
+| P2 input: last 2 turns; replies are saved with intent type `remember`; the text of attached files is appended to the user's turn (DF9) | `routers/helpers.py` 994 to 1010; `processor/conversation/utils.py` 323 to 347, 551 |
+| P2 prompt asks for facts "about and on behalf of the user", to delete facts that are no longer true; no exclusion of sensitive categories | `processor/conversation/prompts.py` `extract_facts_from_query` |
+| DS1 `UserMemory`: text, embedding, user and agent; no link to a conversation | `database/models/__init__.py` 855 to 864 |
+| DS1 reads and writes; no duplicate check, no expiry | `database/adapters/__init__.py` 2292 to 2380 |
+| P3 memories go into search query writing, page extraction, code and image prompts | `routers/helpers.py` 548 to 600; `processor/tools/online_search.py`, `run_code.py`, `processor/image/generate.py` |
+
+Flows (for the table under the figure in the report):
+
+| Flow | From to | Content | Tests |
+|---|---|---|---|
+| DF1 | E1 to P5 | switch memory off, choose a chat model | M2 M3 |
+| DF2 | E1 to P1 | message, attached files | M5 |
+| DF3 | E1 to P4 | list, edit, delete memories; no login in anonymous mode | M4 |
+| DF4 | P5 to DS3 | flag only, saved facts stay; a new settings row has memory on | M2 M3 |
+| DF5 | DS3 to P1 | is memory on | |
+| DF6 | P1 to DS2 | the chat is saved | M1 |
+| DF7 | P1 to P3 | question, chat history | |
+| DF8 | DS1 to P3 | 10 newest and 10 nearest facts, only if memory is on | |
+| DF9 | P1 to P2 | last 2 turns, with the text of attached files | M5 |
+| DF10 | P2 to DS1 | facts to create and to delete, chosen by the model, no notice to the user | |
+| DF11 | P2 to DS4 | each saved fact as plain text in `khoj.log` | |
+| DF12 | P4 to DS1 | read and delete | M4 |
+| DF13 | P3 to E2 | prompts that contain facts | |
+| DF14 | P3 to E3 | search queries that can contain a stored fact (Issue 1) | |
+
+Tests. M1 to M3 are the report's tests (`test_memory_retention.py`, `test_memory_model_switch.py`, written by a team member). They are not in this checkout and assert the observed behaviour, so a pass means the behaviour is present. M4 and M5 are in `tests/test_pia_memory.py` and assert the privacy property, so a failure means the property does not hold.
+
+| Test | Cases | Set up | Assertion | On the original code |
+|---|---|---|---|---|
+| M1 retention | 1 | a chat and a memory of the same user, chat deleted through the adapter | the memory is still there | passes (behaviour present) |
+| M2 explicit off | 1 | user with `enable_memory=False`, a chat model is chosen | the setting is unchanged | passes |
+| M3 default off | 1 | server default off, new user, a chat model is chosen | memory is on afterwards | passes (behaviour present) |
+| M4 anonymous access | 4 (read and delete, anonymous mode off and on) | real FastAPI app, real database, one stored fact, no credentials | the fact is not returned and not deleted | 2 control cases pass; 2 anonymous cases fail (200 and 204) |
+| M5 attached file | 1 | real `extract_facts_from_query`, model call mocked, a history with an attached file | the file text is not in the extractor's prompt | fails |
+
+Not tested: the log copy of each fact (DF11), "switch off keeps saved facts" (DF4), duplicate facts, and the memory API's edit route. Runtime captures are in `../evidence/2026-11-09-memory-access-and-extraction.md`: the API read and deleted by the machine's LAN address, and a live model deleting all stored facts after reading a planted instruction in an attached file (3 of 3 runs, one model, an example and not a rate).
+
+Suggested caption for the report: *Figure 2.Memory.DFD. Data flow diagram of Khoj's long-term memory. Red text marks what the failing tests and runs found. M1 to M5 mark the paths covered by the automated tests: M1 chat deletion, M2 explicit off, M3 model choice, M4 anonymous access, M5 attached file.*
 
 ### Web search (diagram 6)
 

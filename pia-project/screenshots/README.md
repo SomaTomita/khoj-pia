@@ -15,3 +15,7 @@ Screenshot 3 is a rendering of real command output from this machine, not a scre
 ## Telemetry runtime evidence
 
 See [telemetry/README.md](telemetry/README.md) for the 2026-11-05 browser captures, received HTTP payloads, report captions and validation limits. These supplement the three additional telemetry tests. Payload images are renderings of actual captured data; they are labelled separately from Khoj UI screenshots.
+
+## Memory runtime evidence
+
+See [memory/README.md](memory/README.md) for the 2026-11-09 captures: the test run of `tests/test_pia_memory.py`, unauthenticated requests to the memory API, and the memory extractor with an attached file. They are renderings of captured output, not Khoj UI screenshots.
