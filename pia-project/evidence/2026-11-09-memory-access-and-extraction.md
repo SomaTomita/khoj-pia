@@ -1,5 +1,7 @@
 # Memory: anonymous access to stored memories, and attached files in memory extraction
 
+Status (13 November 2026): the report keeps M4 (read only) and M5 (prompt content). The DELETE case and the live extraction run (memories deleted by an instruction in a file) are no longer used.
+
 Date: 9 November 2026. Khoj source at `3c86d2f4` (analysed upstream version `ae229ca8`). All data is fictional. The tests added for this record are in `tests/test_pia_memory.py` and were not yet committed when the runs were made.
 
 ## Setup

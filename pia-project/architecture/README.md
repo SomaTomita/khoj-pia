@@ -110,50 +110,17 @@ In diagrams 3, 5 and 6, `[LLM]` marks a step that sends a prompt to Ollama. In d
 | Upload every 2 min to `https://khoj.beta.haletic.com/v1/telemetry`, list only cleared after a successful upload | `configure.py` 433 to 456, `utils/constants.py` 12 |
 | Telemetry off only with `KHOJ_TELEMETRY_DISABLE` | `utils/state.py` 33 |
 
-### Telemetry (diagram 8)
+### Data flow diagrams for the report (`report/dfd_issue*.dot`)
 
-Notation follows the course data flow diagrams: rectangle = external entity, circle = process, two parallel lines = data store, DFn = data flow, dashed rounded box = trust boundary (the local Khoj deployment: server, Postgres and queue). Colours as in the other diagrams: red = leaves the computer, blue = inside the server, green = from the browser. Red text marks fields that a failing test found in the payload. T1 to T5 name the test groups below.
+Notation follows the course: rectangle = external entity, circle = process, two parallel lines = data store, DFn = data flow, dashed rounded box = trust boundary (the local deployment). Red = leaves the computer or found by a failing test; blue = inside the server; green = from the browser. Each diagram is reduced to the flows that a test covers; the test IDs on the arrows match the tests below.
 
-| Element | File and lines (checked in this checkout) |
-|---|---|
-| P1 endpoint handlers: `get_shared_chat` (`get_shared_chat_history`), `fork_public_conversation` (metadata `forked_conversation` = public slug), `update_phone_number` (metadata `phone_number`) | `src/khoj/routers/api_chat.py` 373, 419 to 427; `src/khoj/routers/api_phone.py` 31 to 37 |
-| P1 `chat` event, metadata command, agent, cost, latency | `api_chat.py` 917 to 925 |
-| P2 `update_telemetry_state()`: user agent, referer, host, `server_id` = user UUID, subscription, client app, then caller metadata | `src/khoj/routers/helpers.py` 197 to 231 |
-| P2 `log_telemetry()`: returns `[]` when disabled, uses `get_server_id()` when `server_id` is empty, adds type, version, OS, timestamp, api, client | `src/khoj/utils/helpers.py` 273 to 304 |
-| DS4 installation ID file `~/.khoj/env` | `src/khoj/utils/helpers.py` 230 to 270, `utils/constants.py` 11 |
-| DS3 opt-out flag from `KHOJ_TELEMETRY_DISABLE`, DS2 queue | `src/khoj/utils/state.py` 32, 33 |
-| P3 and P4 `upload_telemetry()` every 2 min: stops if disabled or empty, logs the full queue at DEBUG, stringifies fields, POSTs the list, clears the queue only on success | `src/khoj/configure.py` 433 to 456 |
-| E3 endpoint `https://khoj.beta.haletic.com/v1/telemetry` | `src/khoj/utils/constants.py` 12 |
+| Issue | Diagram | Tests on the diagram |
+|---|---|---|
+| 1 Web search | `dfd_issue1_web_search` | N1 `tests/test_pia_web_search_inputs.py` (what reaches the query writer); W1, W3, W4 `tests/test_pia_web_search.py` (live) |
+| 2 Memory | `dfd_issue2_memory` | M0, M4, M5 `tests/test_pia_memory.py`; N1 (saved facts reach the query writer) |
+| 3 Telemetry | `dfd_issue3_telemetry` | T1 identifiers, T2 shared view `tests/test_pia_telemetry.py` |
 
-Flows (for the table under the figure in the report):
-
-| Flow | From, to | Content | Tests |
-|---|---|---|---|
-| DF1 | E1 to P1 | HTTP request: shared-chat URL or fork request, phone number, headers User-Agent, Referer, Host | T3 T4 T5 |
-| DF2 | P1 to DS1 | copy of the shared chat as a private chat; phone number saved as unverified | T3 T4 |
-| DF3 | P1 to P2 | call with API name, client, user agent, referer (full URL including the shared slug), host, metadata (`forked_conversation` = slug, or `phone_number`) | T2 T3 T4 T5 |
-| DF4 | DS1 to P2 | user UUID (becomes `server_id`), subscription, client app name | T2 T4 |
-| DF5 | P2 to DS2 | record: type, version, OS, time, user agent, referer, host, `server_id`, subscription, client, API, metadata | T2 T3 T4 T5 |
-| DF6 | DS2 to P4 | all queued records | T1 |
-| DF7 | DS3 to P4 | opt-out flag; if set, the upload stops | T1 |
-| DF8 | P4 to E3 | HTTPS POST with the JSON list of records | T1 to T5 |
-| DF9 | DS3 to P2 | opt-out flag; if set, `log_telemetry()` returns `[]` and no record is built | none |
-
-Left out of the figure to keep it readable: the operator who sets `KHOJ_TELEMETRY_DISABLE` (DS3 is filled from this variable at start-up); the scheduler that calls `upload_telemetry()` every 2 minutes (shown as "every 2 min" on P4); the installation-ID file `~/.khoj/env` (used for `server_id` only when no user is logged in, replaced by a fixed value in T3 to T5); the full queue written to `khoj.log` at DEBUG level before each upload (no test); the response to the user; the HTTP status check before the queue is cleared.
-
-How the tests in `tests/test_pia_telemetry.py` attach to the diagram. Every test observes the payload at DF8 by mocking `requests.post`, so nothing leaves the machine.
-
-| Group | Cases | Enters at | Also checks | Result on the original backend |
-|---|---|---|---|---|
-| T1 opt-out | 2 (`disabled` False and True) | queue DS2 and flag DS3 are set directly | POST made once when enabled, never when disabled | both pass |
-| T2 identifiers | 2 (`user_uuid`, `conversation_id`) | DF3, `update_telemetry_state()` called with a synthetic user and a referer containing a conversation ID | the UUID or ID must not appear in the payload | both fail (`server_id`, `referer`) |
-| T3 fork | 1 | DF1, `fork_public_conversation()` | DS1 holds a copy of the shared messages (DF2), queue empty after upload | fails (`forked_conversation` slug contains the question words) |
-| T4 phone | 1 | DF1, `update_phone_number()` with OTP sending mocked | DS1 stores the number as unverified (DF2), two uploads, events joined by `server_id` | fails (number joined to earlier events) |
-| T5 shared view | 1 | DF1, `get_shared_chat()` | response still carries the messages | fails (`referer` contains the shared URL) |
-
-The Postgres database (DS1) is a real temporary test database in T3 to T5. The installation ID file is replaced by a fixed value in T3 to T5 so that the tests do not create `~/.khoj/env`. Red text in the diagram marks the fields that the failing cases found in the payload.
-
-Suggested caption for the report: *Figure 2.Telemetry.DFD. Data flow diagram of Khoj's telemetry. Red text marks fields that the failing tests found in the outgoing payload. T1 to T5 mark the paths covered by the automated tests: T1 opt-out, T2 identifiers, T3 fork, T4 phone, T5 shared view.*
+Code locations: query writer `generate_online_subqueries()` (`src/khoj/routers/helpers.py`); memory extractor `extract_facts_from_query()` (same file); memory defaults `UserConversationConfig.enable_memory` and `ServerChatSettings.memory_mode` (`src/khoj/database/models/__init__.py`); telemetry record `update_telemetry_state()` (`src/khoj/routers/helpers.py`) and upload `upload_telemetry()` (`src/khoj/configure.py`).
 
 ### Content indexing (diagram 4)
 
@@ -186,58 +153,6 @@ Suggested caption for the report: *Figure 2.Telemetry.DFD. Data flow diagram of 
 | `UserMemory` linked to user and agent, not to a conversation | `src/khoj/database/models/__init__.py` 855 to 864 |
 | View, edit and delete memories | `src/khoj/routers/api_memories.py` |
 | Memory switch only sets `enable_memory`, saved facts stay | `src/khoj/routers/api.py` 218 to 238 |
-
-### Memory data flow (diagram 9)
-
-Notation and colours as for diagram 8. M1 to M5 name the memory tests below.
-
-| Element | File and lines (checked in this checkout) |
-|---|---|
-| E1 in anonymous mode: server started with `--host="0.0.0.0" --anonymous-mode`, port `42110:42110` published | `docker-compose.yml` 125, 49 to 54 |
-| Anonymous mode maps every request to the `default` account | `src/khoj/configure.py` 217 to 228 |
-| P4 memory API: list, delete, edit; only requires the "authenticated" credential | `src/khoj/routers/api_memories.py` |
-| P5 memory switch only sets `enable_memory`; choosing a chat model creates the settings row with `enable_memory=True` | `src/khoj/routers/api.py` 218 to 238; `database/adapters/__init__.py` 1608 to 1611; `database/models/__init__.py` 645 |
-| DS3 on or off, decided from server `memory_mode` and the user's `enable_memory` | `database/adapters/__init__.py` 1662 to 1696 |
-| P1 reads memories before answering when memory is on (DF5, DF8) | `src/khoj/routers/api_chat.py` 977 to 983 |
-| P2 `ai_update_memories()`: skipped when memory is off; saves and deletes what the model returns; writes `Creating memory: <fact>` to the log (DF11) | `src/khoj/routers/helpers.py` 1038 to 1066 |
-| P2 input: last 2 turns; replies are saved with intent type `remember`; the text of attached files is appended to the user's turn (DF9) | `routers/helpers.py` 994 to 1010; `processor/conversation/utils.py` 323 to 347, 551 |
-| P2 prompt asks for facts "about and on behalf of the user", to delete facts that are no longer true; no exclusion of sensitive categories | `processor/conversation/prompts.py` `extract_facts_from_query` |
-| DS1 `UserMemory`: text, embedding, user and agent; no link to a conversation | `database/models/__init__.py` 855 to 864 |
-| DS1 reads and writes; no duplicate check, no expiry | `database/adapters/__init__.py` 2292 to 2380 |
-| P3 memories go into search query writing, page extraction, code and image prompts | `routers/helpers.py` 548 to 600; `processor/tools/online_search.py`, `run_code.py`, `processor/image/generate.py` |
-
-Flows (for the table under the figure in the report):
-
-| Flow | From to | Content | Tests |
-|---|---|---|---|
-| DF1 | E1 to P5 | switch memory off, choose a chat model | M2 M3 |
-| DF2 | E1 to P1 | message, attached files | M5 |
-| DF3 | E1 to P4 | list, edit, delete memories; no login in anonymous mode | M4 |
-| DF4 | P5 to DS3 | flag only, saved facts stay; a new settings row has memory on | M2 M3 |
-| DF5 | DS3 to P1 | is memory on | |
-| DF6 | P1 to DS2 | the chat is saved | M1 |
-| DF7 | P1 to P3 | question, chat history | |
-| DF8 | DS1 to P3 | 10 newest and 10 nearest facts, only if memory is on | |
-| DF9 | P1 to P2 | last 2 turns, with the text of attached files | M5 |
-| DF10 | P2 to DS1 | facts to create and to delete, chosen by the model, no notice to the user | |
-| DF11 | P2 to DS4 | each saved fact as plain text in `khoj.log` | |
-| DF12 | P4 to DS1 | read and delete | M4 |
-| DF13 | P3 to E2 | prompts that contain facts | |
-| DF14 | P3 to E3 | search queries that can contain a stored fact (Issue 1) | |
-
-Tests. M1 to M3 are the report's tests (`test_memory_retention.py`, `test_memory_model_switch.py`, written by a team member). They are not in this checkout and assert the observed behaviour, so a pass means the behaviour is present. M4 and M5 are in `tests/test_pia_memory.py` and assert the privacy property, so a failure means the property does not hold.
-
-| Test | Cases | Set up | Assertion | On the original code |
-|---|---|---|---|---|
-| M1 retention | 1 | a chat and a memory of the same user, chat deleted through the adapter | the memory is still there | passes (behaviour present) |
-| M2 explicit off | 1 | user with `enable_memory=False`, a chat model is chosen | the setting is unchanged | passes |
-| M3 default off | 1 | server default off, new user, a chat model is chosen | memory is on afterwards | passes (behaviour present) |
-| M4 anonymous access | 4 (read and delete, anonymous mode off and on) | real FastAPI app, real database, one stored fact, no credentials | the fact is not returned and not deleted | 2 control cases pass; 2 anonymous cases fail (200 and 204) |
-| M5 attached file | 1 | real `extract_facts_from_query`, model call mocked, a history with an attached file | the file text is not in the extractor's prompt | fails |
-
-Not tested: the log copy of each fact (DF11), "switch off keeps saved facts" (DF4), duplicate facts, and the memory API's edit route. Runtime captures are in `../evidence/2026-11-09-memory-access-and-extraction.md`: the API read and deleted by the machine's LAN address, and a live model deleting all stored facts after reading a planted instruction in an attached file (3 of 3 runs, one model, an example and not a rate).
-
-Suggested caption for the report: *Figure 2.Memory.DFD. Data flow diagram of Khoj's long-term memory. Red text marks what the failing tests and runs found. M1 to M5 mark the paths covered by the automated tests: M1 chat deletion, M2 explicit off, M3 model choice, M4 anonymous access, M5 attached file.*
 
 ### Web search (diagram 6)
 

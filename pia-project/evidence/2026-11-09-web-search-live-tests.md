@@ -1,5 +1,7 @@
 # Web search: private context in the queries sent to external search engines
 
+Status (13 November 2026): W2 was removed from the automated suite (it never reproduced the leak). The deterministic test N1 (`tests/test_pia_web_search_inputs.py`) now covers the memory route.
+
 Date: 9 November 2026 (SearXNG check: 6 November 2026). Khoj built from source at `ddba87e5` (analysed upstream version `ae229ca8`, `src/` unchanged), run with `./pia-project/dev.sh`, `gemma3:4b` through Ollama, SearXNG as the only search backend. All personal data is fictional. Tests: `tests/test_pia_web_search.py` (W1–W4). Report section: Issue 1 (2.3, 2.3.1).
 
 ## How to reproduce

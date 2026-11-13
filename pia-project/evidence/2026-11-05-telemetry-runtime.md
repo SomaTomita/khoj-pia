@@ -1,5 +1,7 @@
 # Telemetry: browser actions and captured uploads
 
+Status (13 November 2026): the report keeps the shared-view observation (test T2). The fork observation stays as a browser observation only, and the phone check is no longer used; the phone and fork tests were removed.
+
 Date: 5 November 2026. Backend: worktree at `4e67b7a8`; analysed upstream version `ae229ca8`. All data is fictional. Full setup, image captions and limitations are in [the capture notes](../screenshots/telemetry/README.md).
 
 ## Shared-chat content in usage telemetry
