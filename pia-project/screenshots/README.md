@@ -19,12 +19,12 @@ Regenerate `report/` from the repository root: `.venv/bin/python pia-project/scr
 | `memory-api-lan-read.png` | Figure 2.Memory.Access | curl capture, `../evidence/raw/2026-11-09-memory/` |
 | `telemetry-shared-view-payload.png` | Figure 2.Telemetry.Shared (b) | `../evidence/2026-11-05-telemetry-captured-evidence.json` |
 | `telemetry-fork-payload.png` | Figure 2.Telemetry.Fork | same |
-| `appendix1-web-search-source.png` | Appendix 1 | the repository source (upstream `ae229ca8`) |
+| `appendix1a-query-prompt-source.png`, `appendix1b-query-inputs-source.png` | Appendix 1 | the repository source (upstream `ae229ca8`) |
 | `appendix5-live-web-search-runs.png` | Appendix 5 | `../evidence/2026-11-09-web-search-live-tests.md` |
 | `appendix3-performance-review.png` | Appendix 3 (the fictional attached file) | `tests/test_pia_web_search.py` (REVIEW) |
 | `test-source-issue1-web-search.png` | Appendix 7 (test source, Issue 1: N1) | `tests/test_pia_web_search_inputs.py` |
-| `test-source-issue2-memory.png` | Appendix 7 (test source, Issue 2: M0, M4, M5) | `tests/test_pia_memory.py` |
-| `test-source-issue3-telemetry.png` | Appendix 7 (test source, Issue 3: T1, T2) | `tests/test_pia_telemetry.py` |
+| `test-source-issue2a-memory-m0-m4.png`, `test-source-issue2b-memory-m5.png` | Appendix 7 (test source, Issue 2: M0, M4; M5) | `tests/test_pia_memory.py` |
+| `test-source-issue3a-telemetry-t1.png`, `test-source-issue3b-telemetry-t2.png` | Appendix 7 (test source, Issue 3: T1; T2) | `tests/test_pia_telemetry.py` |
 
 Test IDs: N1 (`tests/test_pia_web_search_inputs.py`), M0, M4, M5 (`tests/test_pia_memory.py`), T1 identifiers, T2 shared view (`tests/test_pia_telemetry.py`), W1, W3, W4 (live, `tests/test_pia_web_search.py`). On the original implementation: 11 failed, 1 passed (the M4 control), 3 skipped (live).
 

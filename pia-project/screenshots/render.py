@@ -220,10 +220,17 @@ def source_rows(path: str, ranges: list[tuple[int, int]], highlight: set[int], b
 
 def appendix1() -> None:
     render(
-        "appendix1-web-search-source.png",
+        "appendix1a-query-prompt-source.png",
         [
             panel("src/khoj/processor/conversation/prompts.py",
                   source_rows("processor/conversation/prompts.py", [(805, 819), (843, 848)], {809, 818, 819, 844, 848})),
+        ],
+        ["Source at upstream commit ae229ca8. Highlighted: the prompt asks for chat-history context and gives",
+         "the user's location and name to the step that writes the search queries."],
+    )
+    render(
+        "appendix1b-query-inputs-source.png",
+        [
             panel("src/khoj/routers/helpers.py  (generate_online_subqueries)",
                   source_rows("routers/helpers.py", [(573, 581), (589, 594)], {575, 578, 579, 591, 593})),
             panel("src/khoj/processor/tools/online_search.py",
@@ -231,7 +238,7 @@ def appendix1() -> None:
             panel("src/khoj/utils/helpers.py",
                   source_rows("utils/helpers.py", [(799, 804)], {801})),
         ],
-        ["Source at upstream commit ae229ca8. Highlighted: inputs to the query writer (history, location, name,",
+        ["Source at upstream commit ae229ca8. Highlighted: what the query writer receives (history, location, name,",
          "files, memories), the location sent to SearXNG, and the connectivity check to google.com."],
     )
 
@@ -289,20 +296,26 @@ def test_sources() -> None:
         [note],
     )
     render(
-        "test-source-issue2-memory.png",
+        "test-source-issue2a-memory-m0-m4.png",
         [
             panel("tests/test_pia_memory.py  (M0)", source_rows("test_pia_memory.py", [(90, 102)], {100, 101, 102}, tests)),
             panel("tests/test_pia_memory.py  (M4)", source_rows("test_pia_memory.py", [(70, 81)], {78, 79, 80, 81}, tests)),
-            panel("tests/test_pia_memory.py  (M5)", source_rows("test_pia_memory.py", [(117, 147)], {147}, tests)),
         ],
         [note],
     )
     render(
-        "test-source-issue3-telemetry.png",
-        [
-            panel("tests/test_pia_telemetry.py  (T1)", source_rows("test_pia_telemetry.py", [(32, 81)], {81}, tests)),
-            panel("tests/test_pia_telemetry.py  (T2)", source_rows("test_pia_telemetry.py", [(136, 173)], {171, 172, 173}, tests)),
-        ],
+        "test-source-issue2b-memory-m5.png",
+        [panel("tests/test_pia_memory.py  (M5)", source_rows("test_pia_memory.py", [(117, 147)], {147}, tests))],
+        [note],
+    )
+    render(
+        "test-source-issue3a-telemetry-t1.png",
+        [panel("tests/test_pia_telemetry.py  (T1)", source_rows("test_pia_telemetry.py", [(32, 81)], {81}, tests))],
+        [note],
+    )
+    render(
+        "test-source-issue3b-telemetry-t2.png",
+        [panel("tests/test_pia_telemetry.py  (T2)", source_rows("test_pia_telemetry.py", [(136, 173)], {171, 172, 173}, tests))],
         [note],
     )
     render(
