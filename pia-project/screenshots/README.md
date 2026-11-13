@@ -33,7 +33,7 @@ Test IDs: N1 (`tests/test_pia_web_search_inputs.py`), M0, M4, M5 (`tests/test_pi
 | File | Report figure |
 |---|---|
 | `2026-10-10-1-chat-answer-from-notes.png` | Figure 2b |
-| `2026-10-10-memory-saved-chat-and-settings.png` | Figure 2.Memory.Saved: left, the chat with personal details; right, the nine facts saved from it (Settings, "Your Memories"). Two screenshots placed side by side, nothing else changed |
+| `2026-10-10-memory-saved-chat-and-settings.png` | Figure 2.Memory.Saved: left, the chat with personal details; right, the nine facts saved from it (Settings, "Your Memories"). Two screenshots placed side by side and cropped to the chat column and the "Your Memories" dialog (the empty parts of the window are removed so the text stays readable at page width); nothing else changed. The full 1440 x 900 captures are in git history |
 | `2026-11-05-shared-chat-opened.png` | Figure 2.Telemetry.Shared (a). Taken at 1280 x 900 (shared page, chat column on the left); cropped to the sidebar and chat (657 x 900) because the rest of the window was empty. Nothing else changed; the full capture is in git history (`pia-project/screenshots/telemetry/03-shared-chat-opened.png`) |
 
 Built from source (`BUILD_FROM_SOURCE=1 ./pia-project/setup.sh`, version `0.0.0+20d3e47a`, upstream `ae229ca8`), 1440 x 900 browser window, English, fictional data. The two single screenshots of the memory figure are in git history (`pia-project/screenshots/2026-10-10-4-*.png`, `-5-*.png`).
