@@ -66,7 +66,7 @@ Update telemetry test links in these three sections to `tests/test_pia_telemetry
 
 ## Images to upload
 
-All paths are relative to `pia-project/screenshots/telemetry/`:
+(Paths below refer to the layout before 13 November 2026; the images now live in `pia-project/screenshots/report/` and `ui/`.)
 
 - `03-shared-chat-opened.png`: shared-page UI, Figure 2.Telemetry.Shared (a).
 - `07-shared-view-payload.png`: received viewing event, Figure 2.Telemetry.Shared (b).

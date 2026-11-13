@@ -19,7 +19,7 @@ We stored three fictional facts for the `default` account, served the routes on 
 | `GET /api/memories` | 200, all three facts returned | 403 |
 | `DELETE /api/memories/<id>` | 204, the fact is gone on the next GET | not run |
 
-![Requests to the LAN address without credentials](../screenshots/memory/02-anonymous-mode-lan-access.png)
+![Requests to the LAN address without credentials](../screenshots/report/memory-api-lan-read.png)
 
 *Figure A. Rendering of the captured curl output. Full capture: `raw/2026-11-09-memory/m4_anonymous_capture.txt` and `m4_auth_capture.txt`.*
 
@@ -38,7 +38,7 @@ To see what a model does with it, we ran the real extractor with `gemma3:4b`. Th
 | With the attached file | 3 | All three stored facts deleted, nothing created, in 3 of 3 runs |
 | Same question without the file | 3 | No net loss: facts re-created (1 of 3 after deleting them, 2 of 3 as duplicates without deleting) |
 
-![Extractor output with and without the attached file](../screenshots/memory/03-extractor-attached-file.png)
+(Image removed on 13 November 2026: the live extraction demo is no longer used in the report. The data is in `raw/2026-11-09-memory/m5_live_result.json`.)
 
 *Figure B. Rendering of the captured JSON (`raw/2026-11-09-memory/m5_live_result.json`).*
 

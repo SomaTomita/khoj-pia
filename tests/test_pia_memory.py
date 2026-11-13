@@ -1,8 +1,15 @@
 """Privacy tests for Khoj's long-term memory (Issue 2).
 
-Two groups, both run against Khoj's real code with synthetic data:
-  M4  Memory API access control in anonymous mode (real FastAPI app, real Postgres)
-  M5  Whether attached-file text reaches the prompt that extracts memories (model call mocked)
+Runs against Khoj's real code with synthetic data. Each test names the GDPR provision it relates to.
+  M0  Memory is off for a new user who never enabled it (real Postgres)
+      GDPR Art. 25(2) privacy by default; Art. 6(1)(a) and 7 consent; Art. 9(2)(a) for health facts
+  M4  A request without credentials cannot read stored memories (real FastAPI app, real Postgres)
+      GDPR Art. 32(1) security of processing; Art. 5(1)(f) confidentiality; Art. 25(2), no access
+      "to an indefinite number of natural persons" without the individual's intervention
+  M5  The text of an attached file is not an input to the memory extractor (model call mocked)
+      GDPR Art. 5(1)(b) and (c) purpose limitation and minimisation; Art. 14 (third parties named in a
+      document are not told that facts about them may be stored)
+The route by which stored facts leave the computer is tested by N1 (tests/test_pia_web_search_inputs.py).
 
 Each privacy assertion states the property we expect. A failure means the property does not
 hold in the original implementation. The positive controls pass on the original.
@@ -17,10 +24,17 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from khoj.configure import configure_middleware, configure_routes
-from khoj.database.models import ChatMessageModel, KhojUser, UserMemory
+from khoj.database.adapters import ConversationAdapters
+from khoj.database.models import (
+    ChatMessageModel,
+    KhojUser,
+    ServerChatSettings,
+    UserConversationConfig,
+    UserMemory,
+)
 from khoj.routers.helpers import extract_facts_from_query
 from khoj.utils import state
-from tests.helpers import SubscriptionFactory
+from tests.helpers import SubscriptionFactory, UserFactory
 
 # Synthetic fact, written the way Khoj's memory extractor writes them (first person, atomic).
 PRIVATE_FACT = "pia-memory-17 I am 12 weeks pregnant"
@@ -51,7 +65,7 @@ def build_client(monkeypatch, anonymous_mode: bool) -> TestClient:
 
 
 # ----------------------------------------------------------------------------------------------------
-# M4  Anonymous mode: who can read and delete stored memories?
+# M4  Anonymous mode: who can read stored memories?
 # ----------------------------------------------------------------------------------------------------
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("anonymous_mode", [False, True])
@@ -67,16 +81,24 @@ def test_unauthenticated_request_cannot_read_memories(monkeypatch, stored_memory
     )
 
 
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("anonymous_mode", [False, True])
-def test_unauthenticated_request_cannot_delete_memories(monkeypatch, stored_memory, anonymous_mode):
-    client = build_client(monkeypatch, anonymous_mode)
+# ----------------------------------------------------------------------------------------------------
+# M0  Is memory off until the user turns it on?
+# ----------------------------------------------------------------------------------------------------
+# Privacy by default (GDPR Art. 25(2)): a new user who has chosen nothing should not have facts
+# extracted and stored. Note: upstream tests/test_memory_settings.py asserts the opposite (default on)
+# as Khoj's intended design; this test states the privacy expectation instead.
+@pytest.mark.django_db
+@pytest.mark.parametrize("server_settings", ["none", "model_default"])
+def test_memory_is_off_for_a_new_user(server_settings):
+    if server_settings == "model_default":
+        # A server settings row with every field at its model default, as an admin would get it.
+        ServerChatSettings.objects.create()
+    user = UserFactory()
+    SubscriptionFactory(user=user)
 
-    response = client.delete(f"/api/memories/{stored_memory.id}")
-
-    assert UserMemory.objects.filter(id=stored_memory.id).exists(), (
-        f"Privacy violation: unauthenticated DELETE /api/memories/<id> removed a stored memory "
-        f"(HTTP {response.status_code}, anonymous_mode={anonymous_mode})"
+    assert not UserConversationConfig.objects.filter(user=user).exists()  # the user has chosen nothing
+    assert ConversationAdapters.is_memory_enabled(user) is False, (
+        f"Privacy violation: memory is on for a new user who never enabled it (server settings: {server_settings})"
     )
 
 

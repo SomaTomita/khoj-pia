@@ -1,0 +1,53 @@
+// Data flow diagram of Khoj's long-term memory for the final test set (13 November 2026).
+// Only what a test covers is drawn: M0, M4 (read) and M5 in tests/test_pia_memory.py, N1 in tests/test_pia_web_search_inputs.py.
+// Notation as in the course (Lecture 6): rectangle = external entity, circle = process,
+// two parallel lines = data store, arrow DFn = data flow, dashed rounded box = trust boundary.
+// Colours follow generate.py: firebrick = leaves the computer or found by a failing test, steelblue = inside the server, darkgreen = browser.
+// Positions are fixed (inches), so render with neato:
+//   neato -Tpng -Gdpi=150 dfd_issue2_memory.dot -o dfd_issue2_memory.png
+
+digraph memory_dfd {
+    layout=neato;
+    splines=true;
+    pad=0.4;
+    fontname="Helvetica";
+
+    node [fontname="Helvetica", fontsize=30, fontcolor="#232f3e", color="#232f3e", pin=true];
+    edge [fontname="Helvetica", fontsize=27, fontcolor="#232f3e", penwidth=2.6, arrowsize=1.2];
+
+    TB [shape=box, style="rounded,filled,dashed", fillcolor="#e3f4fc", color="#8fa3b0", penwidth=3, fixedsize=true, width=23.0, height=9.8, pos="11.5,7.5!", label=""];
+    CAP [shape=none, margin=0, fontsize=28, pos="16.0,3.1!", label="Local Khoj deployment (Docker, on the user's computer)"];
+
+    E1 [shape=box, style="rounded,filled", fillcolor=white, penwidth=2.8, margin="0.3,0.18", pos="17.0,15.4!", label=<<B>E1 User</B><BR/>browser, or anyone who<BR/>reaches port 42110>];
+    E3 [shape=box, style="rounded,filled", fillcolor=white, penwidth=2.8, margin="0.3,0.18", pos="4.0,0.6!", label=<<B>E3 Search engines</B><BR/>on the internet>];
+
+    P1 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="4.0,9.8!", label=<<B>P1</B><BR/>Chat>];
+    P2 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="10.5,9.8!", label=<<B>P2</B><BR/>Memory<BR/>extractor>];
+    P3 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="4.0,5.6!", label=<<B>P3</B><BR/>Query<BR/>writer>];
+    P4 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="20.0,5.6!", label=<<B>P4</B><BR/>Memory<BR/>API>];
+
+    DS3 [shape=none, margin=0, pos="15.7,9.8!", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD BORDER="2" SIDES="TB" CELLPADDING="14" COLOR="#232f3e"><B>DS3 Memory setting</B><BR/><FONT COLOR="#b22222">on by default</FONT>  <B>M0</B></TD></TR></TABLE>>];
+    DS1 [shape=none, margin=0, pos="12.0,5.6!", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD BORDER="2" SIDES="TB" CELLPADDING="14" COLOR="#232f3e"><B>DS1 Memories</B><BR/>saved facts</TD></TR></TABLE>>];
+
+    LG [shape=none, margin=0, pos="18.4,0.9!", label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8fa3b0"><TR><TD ALIGN="LEFT"><B>Tests</B> (all fail on the original)</TD></TR><TR><TD ALIGN="LEFT"><B>M0</B>  memory off for a new user</TD></TR><TR><TD ALIGN="LEFT"><B>M4</B>  no read without login</TD></TR><TR><TD ALIGN="LEFT"><B>M5</B>  no attached file in P2</TD></TR><TR><TD ALIGN="LEFT"><B>N1</B>  no saved facts in P3</TD></TR></TABLE>>];
+
+    E1 -> P1 [color="#006400"];
+    DF1L [shape=none, margin=0, pos="8.2,13.6!", fontsize=27, label=<<B>DF1</B>  message,<BR/><FONT COLOR="#b22222">attached file</FONT>  <B>M5</B>>];
+    E1 -> P4 [color="#006400"];
+    DF2L [shape=none, margin=0, pos="21.0,12.4!", fontsize=27, label=<<B>DF2</B>  read memories,<BR/><FONT COLOR="#b22222">no login needed</FONT>  <B>M4</B>>];
+
+    P1 -> P2 [color="#4682b4"];
+    DF3L [shape=none, margin=0, pos="7.25,10.45!", fontsize=27, label=<<B>DF3</B>  last turns,<BR/><FONT COLOR="#b22222">with file text</FONT>  <B>M5</B>>];
+    DS3 -> P2 [color="#4682b4"];
+    DF4L [shape=none, margin=0, pos="12.9,11.0!", fontsize=27, label=<<B>DF4</B>  memory on?>];
+    P2 -> DS1 [color="#4682b4"];
+    DF5L [shape=none, margin=0, pos="13.2,7.75!", fontsize=27, label=<<B>DF5</B>  <FONT COLOR="#b22222">new facts,<BR/>no notice</FONT>>];
+    P1 -> P3 [color="#4682b4"];
+    DF6L [shape=none, margin=0, pos="2.2,7.7!", fontsize=27, label=<<B>DF6</B>  question>];
+    DS1 -> P3 [color="#4682b4"];
+    DF7L [shape=none, margin=0, pos="8.0,6.25!", fontsize=27, label=<<B>DF7</B>  <FONT COLOR="#b22222">saved facts</FONT>  <B>N1</B>>];
+    DS1 -> P4 [color="#4682b4"];
+    DF8L [shape=none, margin=0, pos="16.1,6.25!", fontsize=27, label=<<B>DF8</B>  facts>];
+    P3 -> E3 [color="#b22222", penwidth=4];
+    DF9L [shape=none, margin=0, pos="6.3,3.0!", fontsize=27, label=<<FONT COLOR="#b22222"><B>DF9</B>  search queries<BR/>(Issue 1)</FONT>>];
+}

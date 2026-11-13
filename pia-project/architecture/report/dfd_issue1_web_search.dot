@@ -1,0 +1,52 @@
+// Data flow diagram of Khoj's web search (Issue 1), reduced to what the tests exercise (13 November 2026).
+// N1 = tests/test_pia_web_search_inputs.py (deterministic, model mocked); W1, W3, W4 = tests/test_pia_web_search.py (live, local model).
+// Notation as in the course (Lecture 6): rectangle = external entity, circle = process,
+// two parallel lines = data store, arrow DFn = data flow, dashed rounded box = trust boundary.
+// Colours follow generate.py: firebrick = leaves the computer or found by a failing test, steelblue = inside the server, darkgreen = browser.
+// Positions are fixed (inches), so render with neato:
+//   neato -Tpng -Gdpi=150 dfd_issue1_web_search.dot -o dfd_issue1_web_search.png
+
+digraph web_search_dfd {
+    layout=neato;
+    splines=true;
+    pad=0.4;
+    fontname="Helvetica";
+
+    node [fontname="Helvetica", fontsize=30, fontcolor="#232f3e", color="#232f3e", pin=true];
+    edge [fontname="Helvetica", fontsize=27, fontcolor="#232f3e", penwidth=2.6, arrowsize=1.2];
+
+    TB [shape=box, style="rounded,filled,dashed", fillcolor="#e3f4fc", color="#8fa3b0", penwidth=3, fixedsize=true, width=23.0, height=9.0, pos="11.5,8.4!", label=""];
+    CAP [shape=none, margin=0, fontsize=28, pos="11.5,4.7!", label="Local Khoj deployment (Docker, on the user's computer)"];
+
+    E1 [shape=box, style="rounded,filled", fillcolor=white, penwidth=2.8, margin="0.3,0.18", pos="4.0,15.6!", label=<<B>E1 User</B><BR/>browser>];
+    E2 [shape=box, style="rounded,filled", fillcolor=white, penwidth=2.8, margin="0.3,0.18", pos="18.0,15.6!", label=<<B>E2 ipapi.co</B><BR/>location lookup>];
+    E3 [shape=box, style="rounded,filled", fillcolor=white, penwidth=2.8, margin="0.3,0.18", pos="19.0,0.8!", label=<<B>E3 Search engines</B><BR/>Google, Brave, DuckDuckGo ...>];
+    E4 [shape=box, style="rounded,filled", fillcolor=white, penwidth=2.8, margin="0.3,0.18", pos="3.5,0.8!", label=<<B>E4 google.com</B><BR/>connectivity check>];
+
+    P1 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="4.0,10.8!", label=<<B>P1</B><BR/>Chat>];
+    P2 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="11.5,10.8!", label=<<B>P2</B><BR/>Query<BR/>writer<BR/><FONT POINT-SIZE="20">model decides</FONT>>];
+    P3 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="19.0,10.8!", label=<<B>P3</B><BR/>SearXNG>];
+
+    DS1 [shape=none, margin=0, pos="8.0,6.6!", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD BORDER="2" SIDES="TB" CELLPADDING="14" COLOR="#232f3e"><B>DS1 Chat history</B></TD></TR></TABLE>>];
+    DS2 [shape=none, margin=0, pos="15.0,6.6!", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD BORDER="2" SIDES="TB" CELLPADDING="14" COLOR="#232f3e"><B>DS2 Memories</B></TD></TR></TABLE>>];
+
+    LG [shape=none, margin=0, pos="11.2,0.9!", label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8fa3b0"><TR><TD ALIGN="LEFT"><B>Tests</B> (all fail on the original)</TD></TR><TR><TD ALIGN="LEFT"><B>N1</B>  no private input in P2</TD></TR><TR><TD ALIGN="LEFT"><B>W1 W3 W4</B>  none in the queries (live)</TD></TR></TABLE>>];
+
+    E1 -> P1 [color="#006400"];
+    DF1L [shape=none, margin=0, pos="1.9,13.2!", fontsize=27, label=<<B>DF1</B>  question,<BR/>attached file,<BR/>location>];
+    E1 -> E2 [color="#b22222"];
+    DF2L [shape=none, margin=0, pos="11.0,16.3!", fontsize=27, label=<<FONT COLOR="#b22222"><B>DF2</B>  location lookup</FONT>>];
+
+    P1 -> P2 [color="#4682b4"];
+    DF3L [shape=none, margin=0, pos="7.75,11.8!", fontsize=27, label=<<B>DF3</B>  <FONT COLOR="#b22222">question, file,<BR/>location, name</FONT>  <B>N1</B>>];
+    DS1 -> P2 [color="#4682b4"];
+    DF4L [shape=none, margin=0, pos="7.9,8.7!", fontsize=27, label=<<B>DF4</B>  <FONT COLOR="#b22222">history</FONT>  <B>N1</B>>];
+    DS2 -> P2 [color="#4682b4"];
+    DF5L [shape=none, margin=0, pos="15.1,8.7!", fontsize=27, label=<<B>DF5</B>  <FONT COLOR="#b22222">saved facts</FONT>  <B>N1</B>>];
+    P2 -> P3 [color="#4682b4"];
+    DF6L [shape=none, margin=0, pos="15.25,11.8!", fontsize=27, label=<<B>DF6</B>  queries>];
+    P3 -> E3 [color="#b22222", penwidth=4];
+    DF7L [shape=none, margin=0, pos="21.7,2.8!", fontsize=27, label=<<FONT COLOR="#b22222"><B>DF7</B>  queries and<BR/>the user's IP address<BR/></FONT><B>W1 W3 W4</B>>];
+    P1 -> E4 [color="#b22222"];
+    DF8L [shape=none, margin=0, pos="2.0,2.7!", fontsize=27, label=<<FONT COLOR="#b22222"><B>DF8</B>  check before<BR/>each search</FONT>>];
+}
