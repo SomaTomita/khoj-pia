@@ -207,8 +207,8 @@ def telemetry_payloads() -> None:
 # ---------------------------------------------------------------------------------------------
 # Appendix 1: source excerpts (repository at upstream ae229ca8, src/ unchanged)
 # ---------------------------------------------------------------------------------------------
-def source_rows(path: str, ranges: list[tuple[int, int]], highlight: set[int]) -> list[dict]:
-    lines = (ROOT / "src" / "khoj" / path).read_text().splitlines()
+def source_rows(path: str, ranges: list[tuple[int, int]], highlight: set[int], base: Path = ROOT / "src" / "khoj") -> list[dict]:
+    lines = (base / path).read_text().splitlines()
     rows = []
     for k, (start, end) in enumerate(ranges):
         if k:
@@ -276,9 +276,47 @@ def appendix5() -> None:
     )
 
 
+# ---------------------------------------------------------------------------------------------
+# Test source code (the six tests in tests/) and the fictional input file of W3 (Appendix 3)
+# ---------------------------------------------------------------------------------------------
+def test_sources() -> None:
+    tests = ROOT / "tests"
+    note = "Source from tests/ in this repository. Highlighted: the privacy assertion of each test."
+    render(
+        "test-source-issue1-web-search.png",
+        [panel("tests/test_pia_web_search_inputs.py  (N1)",
+               source_rows("test_pia_web_search_inputs.py", [(62, 98)], {96, 97, 98}, tests))],
+        [note],
+    )
+    render(
+        "test-source-issue2-memory.png",
+        [
+            panel("tests/test_pia_memory.py  (M0)", source_rows("test_pia_memory.py", [(90, 102)], {100, 101, 102}, tests)),
+            panel("tests/test_pia_memory.py  (M4)", source_rows("test_pia_memory.py", [(70, 81)], {78, 79, 80, 81}, tests)),
+            panel("tests/test_pia_memory.py  (M5)", source_rows("test_pia_memory.py", [(117, 147)], {147}, tests)),
+        ],
+        [note],
+    )
+    render(
+        "test-source-issue3-telemetry.png",
+        [
+            panel("tests/test_pia_telemetry.py  (T1)", source_rows("test_pia_telemetry.py", [(32, 81)], {81}, tests)),
+            panel("tests/test_pia_telemetry.py  (T2)", source_rows("test_pia_telemetry.py", [(136, 173)], {171, 172, 173}, tests)),
+        ],
+        [note],
+    )
+    render(
+        "appendix3-performance-review.png",
+        [panel("Fictional attached file used in the manual and live W3 tests",
+               source_rows("test_pia_web_search.py", [(145, 156)], set(), tests))],
+        ["From tests/test_pia_web_search.py (REVIEW). All names and figures are fictional."],
+    )
+
+
 if __name__ == "__main__":
     tests()
     memory_api()
     telemetry_payloads()
     appendix1()
     appendix5()
+    test_sources()
