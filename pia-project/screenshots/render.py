@@ -313,6 +313,76 @@ def test_sources() -> None:
     )
 
 
+# ---------------------------------------------------------------------------------------------
+# Figures from team screenshots, transcribed to text (evidence/transcribed/, see its README)
+# ---------------------------------------------------------------------------------------------
+TRANSCRIBED = PIA / "evidence" / "transcribed"
+TRANSCRIBED_NOTE = "Re-rendered from a transcription of the team's screenshot (evidence/transcribed/)."
+
+
+def text_rows(name: str, private: list[str] = (), red: list[str] = (), green: list[str] = ()) -> list[dict]:
+    rows = []
+    for text in (TRANSCRIBED / name).read_text().splitlines():
+        hit = any(p in text for p in private)
+        colour = RED if hit or any(r in text for r in red) else GREEN if any(g in text for g in green) else TEXT
+        if text.startswith("$"):
+            colour = BLUE
+        if text.startswith("#"):
+            colour = MUTED
+        rows.append(row(text, colour, bold=bool(re.match(r"^\d+ (passed|failed)", text)), highlight=hit))
+    return rows
+
+
+def transcribed() -> None:
+    render(
+        "fig2a-build-output.png",
+        [panel("Khoj built from source and running (khoj-pia)", text_rows("fig2a-build-output.txt"))],
+        [TRANSCRIBED_NOTE, "Analysed upstream commit ae229ca8, build 0.0.0+20d3e47a."],
+    )
+    render(
+        "telemetry-record.png",
+        [panel("Server log: a telemetry record of the original implementation", text_rows(
+            "telemetry-record.txt", private=["'server_id'", "conversationId="]))],
+        [TRANSCRIBED_NOTE, "Highlighted: the account UUID in server_id and the conversation ID in the referer URL."],
+    )
+    render(
+        "fig3-3-prototype-code.png",
+        [panel("Prototype: telemetry minimisation in log_telemetry() (src/khoj/utils/helpers.py)", text_rows(
+            "fig3-3-prototype-code.txt", private=["safe_properties.pop", "get_server_id()"]))],
+        [TRANSCRIBED_NOTE, "Prototype change (not in this repository). Highlighted: removed fields and the installation ID."],
+    )
+    render(
+        "telemetry-prototype-before-after.png",
+        [
+            panel("Before: original implementation", text_rows(
+                "telemetry-pytest-before.txt", red=["FAILED", "AssertionError", "is contained", "[{"], green=["PASSED"])),
+            panel("After: with the prototype change", text_rows("telemetry-pytest-after.txt", green=["PASSED", "4 passed"])),
+        ],
+        [TRANSCRIBED_NOTE, "Run inside the server container (test_telemetry.py, earlier version of the suite with four cases)."],
+    )
+    render(
+        "appendix3-restaurant-queries.png",
+        [panel("Server log: queries sent to SearXNG for \"Any good restaurants near me?\"", text_rows(
+            "appendix3-restaurant-queries.txt", private=["Zaventem"]))],
+        [TRANSCRIBED_NOTE, "Highlighted: the town detected from the internet connection, never typed by the user."],
+    )
+    panels, current = [], None
+    for line in (TRANSCRIBED / "appendix4-searxng-requests.tsv").read_text().splitlines():
+        if line.startswith("# "):
+            current = {"title": line[2:], "rows": []}
+            panels.append(current)
+            continue
+        engine, method, url, status = line.split("\t")
+        hit = any(k in url.lower() for k in ["diabetes", "zaventem"])
+        current["rows"].append(row(f"{engine:<11} {method:<5} {url}  {status}", RED if hit else TEXT, highlight=hit))
+    render(
+        "appendix4-searxng-requests.png",
+        [panel(p["title"], p["rows"]) for p in panels],
+        [TRANSCRIBED_NOTE, "SearXNG debug log, 6 Nov 2026 (memory off): outgoing requests in the order sent; last column is the HTTP status.",
+         "Highlighted: requests whose query contains the health condition or the town."],
+    )
+
+
 if __name__ == "__main__":
     tests()
     memory_api()
@@ -320,3 +390,4 @@ if __name__ == "__main__":
     appendix1()
     appendix5()
     test_sources()
+    transcribed()

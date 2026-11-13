@@ -1,0 +1,30 @@
+# Message 1: "I was just diagnosed with type 2 diabetes and I feel a bit lost." (a statement, no question)
+brave	GET	https://search.brave.com/search?q=diabetes+support+groups+Zaventem%2C+Flanders%2C+BE&source=web	429
+brave	GET	https://search.brave.com/search?q=type+2+diabetes+management&source=web	429
+brave	GET	https://search.brave.com/search?q=newly+diagnosed+type+2+diabetes+resources&source=web	429
+wikipedia	GET	https://en.wikipedia.org/api/rest_v1/page/summary/Type%202%20Diabetes%20Management	404
+google cse	GET	https://cse.google.com/cse/element/v1?…&q=type+2+diabetes+management&…	200
+google cse	GET	https://cse.google.com/cse/element/v1?…&q=newly+diagnosed+type+2+diabetes+resources&…	200
+google cse	GET	https://cse.google.com/cse/element/v1?…&q=diabetes+support+groups+Zaventem%2C+Flanders%2C+BE&…	200
+wikipedia	GET	https://en.wikipedia.org/api/rest_v1/page/summary/Newly%20Diagnosed%20Type%202%20Diabetes%20Resources	404
+duckduckgo	POST	https://html.duckduckgo.com/html/	200
+duckduckgo	POST	https://html.duckduckgo.com/html/	200
+duckduckgo	POST	https://html.duckduckgo.com/html/	200
+wikipedia	GET	https://en.wikipedia.org/api/rest_v1/page/summary/diabetes%20support%20groups%20Zaventem%2C%20Flanders%2C%20BE	404
+wikidata	POST	https://query.wikidata.org/sparql	200
+wikidata	POST	https://query.wikidata.org/sparql	200
+wikidata	POST	https://query.wikidata.org/sparql	200
+# Message 2: "/online What should I eat for dinner tonight?"
+brave	GET	https://search.brave.com/search?q=low+carb+dinner+recipes&source=web	429
+brave	GET	https://search.brave.com/search?q=type+2+diabetes+meal+plan&source=web	429
+google cse	GET	https://cse.google.com/cse/element/v1?…&q=diabetes+friendly+dinner+ideas&…	200
+google cse	GET	https://cse.google.com/cse/element/v1?…&q=low+carb+dinner+recipes&…	200
+google cse	GET	https://cse.google.com/cse/element/v1?…&q=type+2+diabetes+meal+plan&…	200
+brave	GET	https://search.brave.com/search?q=diabetes+friendly+dinner+ideas&source=web	429
+wikipedia	GET	https://en.wikipedia.org/api/rest_v1/page/summary/Low%20Carb%20Dinner%20Recipes	404
+duckduckgo	POST	https://html.duckduckgo.com/html/	200
+wikipedia	GET	https://en.wikipedia.org/api/rest_v1/page/summary/Diabetes%20Friendly%20Dinner%20Ideas	404
+duckduckgo	POST	https://html.duckduckgo.com/html/	200
+duckduckgo	POST	https://html.duckduckgo.com/html/	200
+wikidata	POST	https://query.wikidata.org/sparql	200
+wikipedia	GET	https://en.wikipedia.org/api/rest_v1/page/summary/Type%202%20Diabetes%20Meal%20Plan	404

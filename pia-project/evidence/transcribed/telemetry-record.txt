@@ -1,0 +1,7 @@
+server-1  | {'telemetry_type': 'api', 'server_version': '0.0.0', 'os': 'Linux',
+server-1  |  'timestamp': '2026-10-29 22:36:57', 'user_agent': 'Mozilla/5.0 (Macintosh; Intel Mac
+server-1  |  OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36',
+server-1  |  'referer': 'http://localhost:42110/chat?conversationId=106b48a5-0e07-4c50-9c0d-612d52bacdf8',
+server-1  |  'host': 'localhost:42110', 'server_id': 'ca2636a0-e0c6-43e0-ab93-785752032209',
+server-1  |  'subscription_type': 'standard', 'is_recurring': False, 'client_id': 'default',
+server-1  |  'api': 'chat_history', 'client': 'web'}, {'telemetry_type': ...

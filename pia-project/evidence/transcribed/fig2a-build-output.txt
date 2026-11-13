@@ -1,0 +1,22 @@
+$ git log -1 --format="%h %ad %s" --date=short ae229ca8
+ae229ca8 2026-08-02 Make chat export robust and fix export truncation (#1314)
+
+$ git rev-parse --short=8 HEAD
+20d3e47a
+
+$ BUILD_FROM_SOURCE=1 ./pia-project/setup.sh   (excerpt)
+Successfully installed khoj-0.0.0+20d3e47a
+#26 naming to ghcr.io/khoj-ai/khoj:latest done
+ Image ghcr.io/khoj-ai/khoj:latest Built
+==> Khoj is ready at http://localhost:42110
+
+$ docker compose ps --format "table {{.Service}}\t{{.Image}}\t{{.Status}}"
+SERVICE    IMAGE                            STATUS
+database   docker.io/pgvector/pgvector:pg15   Up 4 minutes (healthy)
+sandbox    ghcr.io/khoj-ai/terrarium:latest   Up 4 minutes (healthy)
+search     docker.io/searxng/searxng:latest   Up 4 minutes
+server     ghcr.io/khoj-ai/khoj:latest        Up 4 minutes
+
+$ docker compose logs server | grep -A1 "Initializing Khoj"
+[00:07:33.317753] INFO     khoj: Initializing Khoj                main.py:134
+                           v0.0.0+20d3e47a

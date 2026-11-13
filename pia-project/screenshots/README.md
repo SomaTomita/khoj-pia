@@ -33,14 +33,11 @@ Test IDs: N1 (`tests/test_pia_web_search_inputs.py`), M0, M4, M5 (`tests/test_pi
 | File | Report figure |
 |---|---|
 | `2026-10-10-1-chat-answer-from-notes.png` | Figure 2b |
-| `2026-10-10-3-built-from-source.png` | Figure 2a (a rendering of real command output, dark; see below) |
 | `2026-10-10-memory-saved-chat-and-settings.png` | Figure 2.Memory.Saved: left, the chat with personal details; right, the nine facts saved from it (Settings, "Your Memories"). Two screenshots placed side by side, nothing else changed |
 | `2026-11-05-shared-chat-opened.png` | Figure 2.Telemetry.Shared (a). Taken at 1280 x 900 (shared page, chat column on the left); cropped to the sidebar and chat (657 x 900) because the rest of the window was empty. Nothing else changed; the full capture is in git history (`pia-project/screenshots/telemetry/03-shared-chat-opened.png`) |
 
 Built from source (`BUILD_FROM_SOURCE=1 ./pia-project/setup.sh`, version `0.0.0+20d3e47a`, upstream `ae229ca8`), 1440 x 900 browser window, English, fictional data. The two single screenshots of the memory figure are in git history (`pia-project/screenshots/2026-10-10-4-*.png`, `-5-*.png`).
 
-## Not regenerated (no source file in this repository)
+## Re-rendered from team screenshots
 
-These report images are dark or in another style and cannot be re-rendered from a file here. Retake them in a light theme or keep them:
-- Figure 2a (build output), Figure 3.3 (prototype code in an editor), the telemetry before/after pytest images: from the team member who has the source or terminal.
-- Appendix 4 (SearXNG debug log): the raw log is not in this repository.
+`fig2a-build-output.png` (Figure 2a), `telemetry-record.png` (Figure 2.Telemetry.Record), `fig3-3-prototype-code.png` (Figure 3.3), `telemetry-prototype-before-after.png` (Figure 2.Telemetry.Prototype), `appendix3-restaurant-queries.png` and `appendix4-searxng-requests.png` are rendered from text transcribed from the team's screenshots (`../evidence/transcribed/`), because their raw output is not in this repository.

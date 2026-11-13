@@ -1,0 +1,10 @@
+$ docker compose exec server python3 -m pytest /app/test_telemetry.py -v
+platform linux -- Python 3.10.12, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+collected 4 items
+
+test_telemetry.py::test_telemetry_upload_respects_disable_setting[False] PASSED
+test_telemetry.py::test_telemetry_upload_respects_disable_setting[True] PASSED
+test_telemetry.py::test_outgoing_telemetry_excludes_identifiers[user_uuid] PASSED
+test_telemetry.py::test_outgoing_telemetry_excludes_identifiers[conversation_id] PASSED
+
+4 passed, 3 warnings in 0.50s

@@ -1,0 +1,24 @@
+# Copy the properties so the caller's dictionary is unchanged.
+safe_properties = dict(properties or {})
+
+# Remove known identifying properties.
+for field in (
+    "server_id",
+    "referer",
+    "phone_number",
+    "forked_conversation",
+    "conversation_id",
+    "conversationId",
+):
+    safe_properties.pop(field, None)
+
+request_body = {
+    "telemetry_type": telemetry_type,
+    "server_version": version("khoj"),
+    "os": platform.system(),
+    "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+}
+request_body.update(safe_properties)
+
+# Always use the installation ID, never a caller-supplied user UUID.
+request_body["server_id"] = get_server_id()
