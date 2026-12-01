@@ -492,9 +492,11 @@ async def infer_webpage_urls(
     """
     Infer webpage links from the given query
     """
-    location = f"{location_data}" if location_data else "Unknown"
-    username = prompts.user_name.format(name=user.get_full_name()) if user.get_full_name() else ""
-    chat_history_str = construct_chat_history(chat_history)
+    # PIA prototype: only the current question is an input to this step (data minimisation).
+    # Location, name, chat history, attached files and memories are no longer passed on.
+    location = "Unknown"
+    username = ""
+    chat_history_str = ""
 
     utc_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     personality_context = (
@@ -519,9 +521,9 @@ async def infer_webpage_urls(
     with timer("Chat actor: Infer webpage urls to read", logger):
         raw_response = await send_message_to_model_wrapper(
             online_queries_prompt,
-            query_files=query_files,
+            query_files=None,  # PIA prototype
             query_images=query_images,
-            relevant_memories=relevant_memories,
+            relevant_memories=None,  # PIA prototype
             response_type="json_object",
             response_schema=WebpageUrls,
             fast_model=fast_model,
@@ -561,9 +563,11 @@ async def generate_online_subqueries(
     """
     Generate subqueries from the given query
     """
-    location = f"{location_data}" if location_data else "Unknown"
-    username = prompts.user_name.format(name=user.get_full_name()) if user.get_full_name() else ""
-    chat_history_str = construct_chat_history(chat_history)
+    # PIA prototype: only the current question is an input to this step (data minimisation).
+    # Location, name, chat history, attached files and memories are no longer passed on.
+    location = "Unknown"
+    username = ""
+    chat_history_str = ""
 
     utc_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     personality_context = (
@@ -588,9 +592,9 @@ async def generate_online_subqueries(
     with timer("Chat actor: Generate online search subqueries", logger):
         raw_response = await send_message_to_model_wrapper(
             online_queries_prompt,
-            query_files=query_files,
+            query_files=None,  # PIA prototype
             query_images=query_images,
-            relevant_memories=relevant_memories,
+            relevant_memories=None,  # PIA prototype
             response_type="json_object",
             response_schema=OnlineQueries,
             fast_model=fast_model,
@@ -1001,7 +1005,8 @@ async def extract_facts_from_query(
     """
     Extract facts from the given query
     """
-    chat_history = construct_chat_history(conversation_history, n=2)
+    # PIA prototype: attached-file text is not an input to the memory extractor.
+    chat_history = construct_chat_history(conversation_history, n=2, include_files=False)
 
     formatted_memories = json.dumps(UserMemoryAdapters.to_dict(existing_facts), indent=2) if existing_facts else []
 
@@ -2922,7 +2927,7 @@ def get_user_config(user: KhojUser, request: Request, is_detailed: bool = False)
     server_memory_mode = (
         server_chat_settings.memory_mode
         if server_chat_settings
-        else ServerChatSettings.MemoryMode.ENABLED_DEFAULT_ON.value  # type: ignore[attr-defined]
+        else ServerChatSettings.MemoryMode.ENABLED_DEFAULT_OFF.value  # type: ignore[attr-defined]  # PIA prototype
     )
     enable_memory = ConversationAdapters.is_memory_enabled(user)
     chat_models = ConversationAdapters.get_conversation_processor_options().all()

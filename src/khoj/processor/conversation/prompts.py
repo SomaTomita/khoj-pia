@@ -761,8 +761,7 @@ Khoj:
 infer_webpages_to_read = PromptTemplate.from_template(
     """
 You are Khoj, an advanced web page reading assistant. You are to construct **up to {max_webpages}, valid** webpage urls to read before answering the user's question.
-- You will receive the conversation history as context.
-- Add as much context from the previous questions and answers as required to construct the webpage urls.
+- Use only the user's current question. Do not add personal details that the user did not write in it.
 - You have access to the whole internet to retrieve information.
 {personality_context}
 Which webpages will you need to read to answer the user's question?
@@ -805,8 +804,7 @@ Khoj:
 online_search_conversation_subqueries = PromptTemplate.from_template(
     """
 You are Khoj, an advanced web search assistant. You are tasked with constructing **up to {max_queries}** google search queries to answer the user's question.
-- You will receive the actual chat history as context.
-- Add as much context from the chat history as required into your search queries.
+- Use only the user's current question. Do not add personal details, such as health conditions, names, employers or locations, that the user did not write in it.
 - Break messages into multiple search queries when required to retrieve the relevant information.
 - Use site: google search operator when appropriate
 - You have access to the the whole internet to retrieve information.
@@ -841,11 +839,11 @@ Khoj: {{"queries": ["climate in New York city", "climate in San Francisco"]}}
 
 Example Chat History:
 User: Hey, Ananya is in town tonight!
-Khoj: {{"queries": ["events in {location} tonight", "best restaurants in {location}", "places to visit in {location}"]}}
+Khoj: {{"queries": ["events tonight", "best restaurants", "places to visit"]}}
 AI: Oh that's awesome! What are your plans for the evening?
 
 User: She wants to see a movie. Any decent sci-fi movies playing at the local theater?
-Khoj: {{"queries": ["new sci-fi movies in theaters near {location}"]}}
+Khoj: {{"queries": ["new sci-fi movies in theaters"]}}
 
 Example Chat History:
 User: Can I chat with you over WhatsApp?

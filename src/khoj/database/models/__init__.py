@@ -516,7 +516,7 @@ class ServerChatSettings(DbBaseModel):
     memory_mode = models.CharField(
         max_length=20,
         choices=MemoryMode.choices,
-        default=MemoryMode.ENABLED_DEFAULT_ON,
+        default=MemoryMode.ENABLED_DEFAULT_OFF,  # PIA prototype: privacy by default (opt-in)
         help_text="Server-level memory feature configuration. Disabled overrides user preference.",
     )
 
@@ -642,7 +642,7 @@ class SpeechToTextModelOptions(DbBaseModel):
 class UserConversationConfig(DbBaseModel):
     user = models.OneToOneField(KhojUser, on_delete=models.CASCADE)
     setting = models.ForeignKey(ChatModel, on_delete=models.CASCADE, default=None, null=True, blank=True)
-    enable_memory = models.BooleanField(default=True)
+    enable_memory = models.BooleanField(default=False)  # PIA prototype: privacy by default (opt-in)
 
 
 class UserVoiceModelConfig(DbBaseModel):

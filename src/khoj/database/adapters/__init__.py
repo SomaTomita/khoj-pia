@@ -1652,10 +1652,10 @@ class ConversationAdapters:
                 return True  # Default on for new users
             return user_config.enable_memory
 
-        # No server config - default behavior (enabled, default on)
+        # PIA prototype: no server config - memory stays off until the user turns it on
         user_config = await UserConversationConfig.objects.filter(user=user).afirst()
         if user_config is None:
-            return True
+            return False
         return user_config.enable_memory
 
     @staticmethod
@@ -1692,10 +1692,10 @@ class ConversationAdapters:
                 return True  # Default on for new users
             return user_config.enable_memory
 
-        # No server config - default behavior (enabled, default on)
+        # PIA prototype: no server config - memory stays off until the user turns it on
         user_config = UserConversationConfig.objects.filter(user=user).first()
         if user_config is None:
-            return True
+            return False
         return user_config.enable_memory
 
     @staticmethod

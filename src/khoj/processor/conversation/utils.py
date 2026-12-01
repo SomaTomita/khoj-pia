@@ -320,7 +320,9 @@ def construct_iteration_history(
     return iteration_history
 
 
-def construct_chat_history(chat_history: list[ChatMessageModel], n: int = 4, agent_name="AI") -> str:
+def construct_chat_history(
+    chat_history: list[ChatMessageModel], n: int = 4, agent_name="AI", include_files: bool = True
+) -> str:
     chat_history_str = ""
     for chat in chat_history[-n:]:
         intent_type = chat.intent.type if chat.intent and chat.intent.type else ""
@@ -336,7 +338,8 @@ def construct_chat_history(chat_history: list[ChatMessageModel], n: int = 4, age
         elif chat.by == "you":
             chat_history_str += f"User: {chat.message}\n"
             raw_query_files = chat.queryFiles
-            if raw_query_files:
+            # PIA prototype: callers such as the memory extractor can leave out attached-file text.
+            if raw_query_files and include_files:
                 query_files: Dict[str, str] = {}
                 for file in raw_query_files:
                     query_files[file["name"]] = file["content"]
