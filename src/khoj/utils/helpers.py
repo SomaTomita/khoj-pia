@@ -282,17 +282,30 @@ def log_telemetry(
     if disable_telemetry_env:
         return []
 
-    if properties.get("server_id") is None:
-        properties["server_id"] = get_server_id()
+    # PIA prototype: copy the properties so the caller's dictionary is unchanged.
+    safe_properties = dict(properties or {})
 
-    # Populate telemetry data to log
+    # PIA prototype: remove known identifying properties.
+    for field in (
+        "server_id",
+        "referer",
+        "phone_number",
+        "forked_conversation",
+        "conversation_id",
+        "conversationId",
+    ):
+        safe_properties.pop(field, None)
+
     request_body = {
         "telemetry_type": telemetry_type,
         "server_version": version("khoj"),
         "os": platform.system(),
         "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
-    request_body.update(properties or {})
+    request_body.update(safe_properties)
+
+    # PIA prototype: always use the installation ID, never a caller-supplied user UUID.
+    request_body["server_id"] = get_server_id()
     if api:
         # API endpoint on server called by client
         request_body["api"] = api
