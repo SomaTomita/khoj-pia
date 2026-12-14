@@ -65,7 +65,7 @@ pytest: before 3 failed, after 3 passed.
 
 - Searches become less specific: W3 no longer uses the job title from the file, so a user has to type it. This is the privacy–utility trade-off of removing inputs.
 - "Near me" queries are still localised by the search engines through the user's IP address, which the prototype does not hide (recommendation: proxy or Tor for SearXNG).
-- The query writer still decides on its own when to search, and the user still sees the queries only afterwards; showing them before sending is a recommendation, not prototyped.
+- The query writer still decides on its own when to search, and the user still sees the queries only afterwards; showing them before sending was not part of this prototype. It was built later on branch `prototype/query-approval-gate`: see `2026-12-10-prototype-query-approval.md`.
 - The live results rest on three runs per case with one small model.
 - M4 is fixed by deployment configuration on this machine, not in Khoj's code; the anonymous-mode code path is unchanged.
 - The migration changes only defaults for new rows. When switching back to the original build, roll it back first: `docker compose exec server python3 src/khoj/manage.py migrate database 0099`.
