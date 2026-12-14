@@ -97,6 +97,9 @@ export function processMessageChunk(
         console.log(`status: ${chunk.data}`);
         const statusMessage = chunk.data as string;
         currentMessage.trainOfThought.push(statusMessage);
+        // PIA prototype: the server gave up waiting for an answer, so close the approval card
+        if (statusMessage.startsWith("Web search not run"))
+            currentMessage.queryApproval = undefined;
     } else if (chunk.type === "thought") {
         const thoughtChunk = chunk.data as string;
         const lastThoughtIndex = currentMessage.trainOfThought.length - 1;
@@ -115,6 +118,10 @@ export function processMessageChunk(
         if (references.onlineContext) onlineContext = references.onlineContext;
         if (references.codeContext) codeContext = references.codeContext;
         return { context, onlineContext, codeContext };
+    } else if (chunk.type === "approve_queries") {
+        // PIA prototype: show the proposed web search queries and wait for the user
+        const request = chunk.data as { turn_id: string; queries: string[] };
+        currentMessage.queryApproval = { turnId: request.turn_id, queries: request.queries };
     } else if (chunk.type === "metadata") {
         const messageMetadata = chunk.data as MessageMetadata;
         currentMessage.turnId = messageMetadata.turnId;

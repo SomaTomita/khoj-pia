@@ -17,6 +17,10 @@ from khoj.database.models import (
     UserMemory,
     WebScraper,
 )
+from khoj.processor.tools.query_approval import (  # PIA prototype
+    query_approval_required,
+    wait_for_query_approval,
+)
 from khoj.routers.helpers import (
     ChatEvent,
     extract_relevant_info,
@@ -69,6 +73,10 @@ async def search_online(
     fast_model: bool = True,
     agent: Agent = None,
     tracer: dict = {},
+    approval_queue: Optional[asyncio.Queue] = None,
+    send_approval_func: Optional[Callable] = None,
+    turn_id: Optional[str] = None,
+    is_cancelled: Optional[Callable[[], bool]] = None,
 ):
     query += " ".join(custom_filters)
     if not is_internet_connected():
@@ -97,6 +105,25 @@ async def search_online(
         logger.info("No new subqueries to search online")
         yield response_dict
         return
+
+    # PIA prototype: the user sees the queries first and can send, edit or cancel them.
+    # Without an answer, nothing is sent.
+    if query_approval_required():
+        approved: List[str] = []
+        if approval_queue is not None and send_approval_func is not None:
+            async for event in send_approval_func({"turn_id": turn_id, "queries": subqueries}):
+                yield {ChatEvent.APPROVE_QUERIES: event}
+            approved = await wait_for_query_approval(
+                approval_queue, turn_id, max_online_searches, is_cancelled=is_cancelled
+            )
+        if is_none_or_empty(approved):
+            logger.info("Web search not run: the queries were cancelled or not approved")
+            if send_status_func:
+                async for event in send_status_func("Web search not run: the queries were not approved."):
+                    yield {ChatEvent.STATUS: event}
+            yield {}
+            return
+        subqueries = approved
 
     search_engines = []
     if SERPER_DEV_API_KEY:

@@ -680,6 +680,7 @@ async def event_generator(
     headers: Headers,
     request_obj: Request | WebSocket,
     parent_interrupt_queue: asyncio.Queue = None,
+    approval_queue: asyncio.Queue = None,  # PIA prototype: answers to "approve_queries" events (websocket only)
 ):
     # Access the parameters from the body
     q = body.q
@@ -879,6 +880,11 @@ async def event_generator(
             # Cancel the disconnect monitor task if it is still running
             if cancellation_event.is_set() or event_type == ChatEvent.END_RESPONSE:
                 await cancel_disconnect_monitor()
+
+    async def send_approval_event(data: dict):
+        # PIA prototype: ask the client to approve, edit or cancel the proposed web search queries
+        async for result in send_event(ChatEvent.APPROVE_QUERIES, data):
+            yield result
 
     async def send_llm_response(response: str, usage: dict = None):
         # Check if the client is still connected
@@ -1155,9 +1161,15 @@ async def event_generator(
                 relevant_memories=relevant_memories,
                 agent=agent,
                 tracer=tracer,
+                approval_queue=approval_queue,  # PIA prototype
+                send_approval_func=send_approval_event,
+                turn_id=turn_id,
+                is_cancelled=cancellation_event.is_set,
             ):
                 if isinstance(result, dict) and ChatEvent.STATUS in result:
                     yield result[ChatEvent.STATUS]
+                elif isinstance(result, dict) and ChatEvent.APPROVE_QUERIES in result:
+                    yield result[ChatEvent.APPROVE_QUERIES]
                 else:
                     online_results = result
         except Exception as e:
@@ -1522,6 +1534,7 @@ async def chat_ws(
 
     # Shared interrupt queue for communicating interrupts to ongoing research
     interrupt_queue: asyncio.Queue = asyncio.Queue(maxsize=10)
+    approval_queue: asyncio.Queue = asyncio.Queue(maxsize=10)  # PIA prototype
     current_task = None
 
     try:
@@ -1546,6 +1559,15 @@ async def chat_ws(
                     ack_type = "interrupt_acknowledged"
                     await websocket.send_text(json.dumps({"type": ack_type}))
                     logger.info(f"No ongoing task to interrupt for user {websocket.scope['user'].object.id}")
+                continue
+
+            # PIA prototype: the user's answer to a web search approval request
+            if data.get("type") == ChatEvent.APPROVE_QUERIES.value:
+                if current_task and not current_task.done():
+                    try:
+                        approval_queue.put_nowait(data)
+                    except asyncio.QueueFull:
+                        logger.warning("Query approval queue is full; the answer was dropped")
                 continue
 
             # Handle regular chat messages - ensure data has required fields
@@ -1573,7 +1595,12 @@ async def chat_ws(
                     pass
 
             # Create a new task for processing the chat request
-            current_task = asyncio.create_task(process_chat_request(websocket, body, common, interrupt_queue))
+            # Drop answers left over from an earlier turn
+            while not approval_queue.empty():
+                approval_queue.get_nowait()
+            current_task = asyncio.create_task(
+                process_chat_request(websocket, body, common, interrupt_queue, approval_queue)
+            )
 
     except WebSocketDisconnect:
         logger.info(f"WebSocket disconnected for user {websocket.scope['user'].object.id}")
@@ -1594,6 +1621,7 @@ async def process_chat_request(
     body: ChatRequestBody,
     common: CommonQueryParams,
     interrupt_queue: asyncio.Queue,
+    approval_queue: asyncio.Queue = None,
 ):
     """Process a single chat request with interrupt support"""
 
@@ -1649,6 +1677,7 @@ async def process_chat_request(
             websocket.headers,
             websocket,
             interrupt_queue,
+            approval_queue,
         )
         async for event in response_iterator:
             if not event:

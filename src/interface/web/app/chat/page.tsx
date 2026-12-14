@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Joystick } from "@phosphor-icons/react";
 import { useToast } from "@/components/ui/use-toast";
 import { ChatSidebar } from "../components/chatSidebar/chatSidebar";
+import { QueryApprovalCard } from "../components/queryApproval/queryApproval";
 
 interface ChatBodyDataProps {
     chatOptionsData: ChatOptions | null;
@@ -55,6 +56,7 @@ interface ChatBodyDataProps {
     isActive?: boolean;
     isParentProcessing?: boolean;
     onRetryMessage?: (query: string, turnId?: string) => void;
+    onAnswerQueryApproval: (turnId: string, queries: string[]) => void;
 }
 
 function ChatBodyData(props: ChatBodyDataProps) {
@@ -71,6 +73,11 @@ function ChatBodyData(props: ChatBodyDataProps) {
     const onConversationIdChange = props.onConversationIdChange;
 
     const chatHistoryCustomClassName = props.isMobileWidth ? "w-full" : "w-4/6";
+    const lastStreamedMessage = props.streamedMessages[props.streamedMessages.length - 1];
+    const pendingQueryApproval =
+        lastStreamedMessage && !lastStreamedMessage.completed
+            ? lastStreamedMessage.queryApproval
+            : undefined;
 
     useEffect(() => {
         if (images.length > 0) {
@@ -165,6 +172,19 @@ function ChatBodyData(props: ChatBodyDataProps) {
                         onRetryMessage={props.onRetryMessage}
                     />
                 </div>
+                {pendingQueryApproval && (
+                    // Zero-height anchor: the card opens upward over the chat, so the input box stays in view
+                    <div
+                        className={`relative ${chatHistoryCustomClassName} mr-auto ml-auto print-hidden`}
+                    >
+                        <div className="absolute bottom-0 left-0 right-0 z-10">
+                            <QueryApprovalCard
+                                request={pendingQueryApproval}
+                                onAnswer={props.onAnswerQueryApproval}
+                            />
+                        </div>
+                    </div>
+                )}
                 <div
                     className={`${styles.inputBox} print-hidden p-1 md:px-2 shadow-md bg-background align-middle items-center justify-center dark:bg-neutral-700 dark:border-0 dark:shadow-sm rounded-2xl md:rounded-xl h-fit ${chatHistoryCustomClassName} mr-auto ml-auto mt-auto`}
                 >
@@ -570,6 +590,27 @@ export default function Chat() {
         setQueryToProcess(query);
     };
 
+    // PIA prototype: send the user's answer for the proposed web search queries.
+    // An empty list cancels the search.
+    const handleAnswerQueryApproval = (turnId: string, queries: string[]) => {
+        sendMessage(JSON.stringify({ type: "approve_queries", turn_id: turnId, queries }));
+        const answer =
+            queries.length === 0
+                ? "You cancelled the web search. Nothing was sent."
+                : `You approved ${queries.length === 1 ? "this search" : "these searches"}: ${queries.join("; ")}`;
+        setMessages((prevMessages) =>
+            prevMessages.map((msg) =>
+                msg.queryApproval?.turnId === turnId
+                    ? {
+                          ...msg,
+                          queryApproval: undefined,
+                          trainOfThought: [...msg.trainOfThought, answer],
+                      }
+                    : msg,
+            ),
+        );
+    };
+
     if (isLoading) return <Loading />;
 
     return (
@@ -643,6 +684,7 @@ export default function Chat() {
                                     isActive={authenticatedData?.is_active}
                                     isParentProcessing={processQuerySignal}
                                     onRetryMessage={handleRetryMessage}
+                                    onAnswerQueryApproval={handleAnswerQueryApproval}
                                 />
                             </Suspense>
                         </div>

@@ -63,6 +63,7 @@ import { convertBytesToText } from "@/app/common/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { getIconFromFilename } from "@/app/common/iconUtils";
 import Mermaid from "../mermaid/mermaid";
+import { QueryApprovalRequest } from "../queryApproval/queryApproval";
 
 const md = new markdownIt({
     html: true,
@@ -201,6 +202,7 @@ export interface StreamMessage {
     generatedImages?: string[];
     generatedExcalidrawDiagram?: string;
     generatedMermaidjsDiagram?: string;
+    queryApproval?: QueryApprovalRequest; // PIA prototype: web search queries waiting for the user
 }
 
 export interface ChatHistoryData {

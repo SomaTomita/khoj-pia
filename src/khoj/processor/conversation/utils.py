@@ -494,6 +494,7 @@ class ChatEvent(Enum):
     USAGE = "usage"
     END_RESPONSE = "end_response"
     INTERRUPT = "interrupt"
+    APPROVE_QUERIES = "approve_queries"  # PIA prototype: ask the user to approve the web search queries
     END_EVENT = "␃🔚␗"
 
 
