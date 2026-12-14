@@ -2,3 +2,9 @@
 evidence/raw/
 scripts/
 slide/
+# The team report and its drafts (they carry our names) are never committed.
+temp/
+*.pdf
+*.docx
+*.doc
+*.pptx
