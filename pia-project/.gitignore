@@ -1,2 +1,4 @@
 # Full raw logs stay local. Commit short, dated excerpts in evidence/ instead.
 evidence/raw/
+scripts/
+slide/
