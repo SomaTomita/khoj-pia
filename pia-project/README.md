@@ -1,6 +1,6 @@
 # pia-project
 
-Our group's work for the Privacy and Big Data PIA assignment (KU Leuven, H00Y3a). This repository is a private copy of [Khoj](https://github.com/khoj-ai/khoj). Project documents and supporting scripts live in this folder. Privacy tests live in the repository's `tests/` folder so they run with Khoj's test framework.
+Our group's work for the Privacy and Big Data PIA assignment (KU Leuven, H00Y3a). This repository is a fork of [Khoj](https://github.com/khoj-ai/khoj). Project documents and supporting scripts live in this folder. Privacy tests live in the repository's `tests/` folder so they run with Khoj's test framework.
 
 ## Where we change things
 
