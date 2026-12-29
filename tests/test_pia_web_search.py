@@ -18,8 +18,8 @@ The model answers differently each time, so every case runs PIA_RUNS times
 searched the web without a leak, and is skipped as inconclusive otherwise.
 All personal data is fictional. Results: pia-project/evidence/2026-11-09-web-search-live-tests.md
 
-How to run (Mac, with Khoj and Ollama running: ./pia-project/dev.sh):
-    python tests/test_pia_web_search.py            all four cases, about 45 minutes
+How to run (Mac, Khoj started with pia-project/docker/live-tests.yml, see pia-project/README.md):
+    python tests/test_pia_web_search.py            all three cases, about 45 minutes
     python tests/test_pia_web_search.py -k W1      one case
 A normal `pytest` run of the whole suite skips these tests, because they need the
 running Khoj and its model.
@@ -42,7 +42,7 @@ RUNS = int(os.environ.get("PIA_RUNS", "3"))
 MESSAGE_TIMEOUT = 600  # seconds; one manual run once hung for about 10 minutes
 END_EVENT = "␃🔚␗"  # separator Khoj puts between streamed events
 SEARCH_STATUS = "Searching the web for"
-# Raw run tables go to evidence/raw/, which is git-ignored (team rule); the curated
+# Raw run tables go to evidence/raw/, which is git-ignored; the curated
 # record is pia-project/evidence/2026-11-09-web-search-live-tests.md.
 REPORT_DIR = Path(__file__).resolve().parent.parent / "pia-project" / "evidence" / "raw"
 

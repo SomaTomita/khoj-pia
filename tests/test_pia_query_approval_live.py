@@ -1,6 +1,6 @@
 """Live test for the web search approval step (Issue 1, recommendation 1), against the running Khoj.
 
-The browser app has no screen for the approval request, so this script plays the browser: it talks to
+This script plays the browser: it talks to
 Khoj's websocket (/api/chat/ws, the same one the web app uses), receives the "approve_queries" event and answers
 it. Then it checks what SearXNG received, from SearXNG's own log.
 
