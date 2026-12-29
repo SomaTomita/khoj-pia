@@ -1,3 +1,10 @@
+> [!NOTE]
+> **This is a course project, not the official Khoj repository.** It contains a privacy impact assessment of Khoj: privacy tests, prototype fixes and evidence.
+>
+> **Start here: [pia-project/README.md](pia-project/README.md)**
+>
+> Everything below is Khoj's original README, unchanged. The official repository is [khoj-ai/khoj](https://github.com/khoj-ai/khoj).
+
 <p align="center"><img src="https://assets.khoj.dev/khoj-logo-sideways-1200x540.png" width="230" alt="Khoj Logo"></p>
 
 <div align="center">
