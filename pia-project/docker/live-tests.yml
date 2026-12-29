@@ -1,0 +1,11 @@
+# Settings for the live web search tests W1, W3 and W4 (tests/test_pia_web_search.py).
+# The tests use the HTTP API, which cannot answer the approval request, so with the approval
+# step on, Khoj would not search and the tests would be inconclusive.
+#
+# From the repository root, after setup.sh has written docker-compose.override.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml \
+#     -f pia-project/docker/live-tests.yml up -d
+services:
+  server:
+    environment:
+      - KHOJ_PIA_APPROVE_QUERIES=0

@@ -1,0 +1,10 @@
+# PIA prototype (M4): publish Khoj only on this computer (127.0.0.1), so that other
+# devices on the network cannot reach the memory API. Needs Docker Compose 2.24.4 or later.
+#
+# From the repository root, after setup.sh has written docker-compose.override.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml \
+#     -f pia-project/docker/localhost-only.yml up -d
+services:
+  server:
+    ports: !override
+      - "127.0.0.1:42110:42110"
