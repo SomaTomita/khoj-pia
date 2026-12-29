@@ -1,0 +1,362 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-7.4.4, pluggy-1.7.0 -- /usr/bin/python3
+django: settings: khoj.app.settings (from ini)
+rootdir: /app
+configfile: pytest.ini
+plugins: django-4.5.2, Faker-40.69.0, asyncio-0.21.1, langsmith-0.8.5, anyio-4.8.0
+asyncio: mode=strict
+collecting ... collected 7 items
+
+tests/test_pia_query_approval.py::test_a1_no_answer_sends_nothing FAILED [ 14%]
+tests/test_pia_query_approval.py::test_a2_no_channel_sends_nothing FAILED [ 28%]
+tests/test_pia_query_approval.py::test_a3_cancel_sends_nothing FAILED    [ 42%]
+tests/test_pia_query_approval.py::test_a4_edit_sends_only_the_edited_query FAILED [ 57%]
+tests/test_pia_query_approval.py::test_a5_approve_sends_the_queries_after_the_user_saw_them FAILED [ 71%]
+tests/test_pia_query_approval.py::test_a6_answer_for_another_turn_is_ignored FAILED [ 85%]
+tests/test_pia_query_approval.py::test_a7_gate_off_keeps_the_original_behaviour PASSED [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_a1_no_answer_sends_nothing ________________________
+
+    @pytest.mark.asyncio
+    async def test_a1_no_answer_sends_nothing():
+>       sent, log = await run_search(approval_queue=asyncio.Queue(), answer=None)
+
+tests/test_pia_query_approval.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+approval_queue = <Queue at 0xffff050dd480 maxsize=0>, answer = None
+turn_id = 'turn-1', with_channel = True, timeout = '0.3'
+
+    async def run_search(approval_queue=None, answer=None, turn_id=TURN, with_channel=True, timeout="0.3"):
+        """Run the real search_online. Returns (queries sent to SearXNG, events the client saw, in order)."""
+        sent: list = []
+        log: list = []
+    
+        async def send_approval(data):
+            log.append(("approval_request", data["queries"]))
+            if answer is not None:
+                approval_queue.put_nowait(answer)
+            yield data
+    
+        async def send_status(message):
+            log.append(("status", message))
+            yield message
+    
+        original_search = fake_search(sent)
+    
+        async def logging_search(subquery, location):
+            log.append(("search", subquery))
+            return await original_search(subquery, location)
+    
+        kwargs = {}
+        if with_channel:
+            kwargs = dict(
+                approval_queue=approval_queue,
+                send_approval_func=send_approval,
+                turn_id=turn_id,
+            )
+        with (
+            patch.object(online_search, "SEARXNG_URL", "http://searxng.invalid"),
+            patch.object(online_search, "AUTO_READ_WEBPAGE", False),
+            patch.object(online_search, "is_internet_connected", return_value=True),
+            patch.object(online_search, "search_with_searxng", new=logging_search),
+            patch.object(online_search, "generate_online_subqueries", new=AsyncMock(return_value={PROPOSED})),
+            patch.dict("os.environ", {"KHOJ_PIA_APPROVAL_TIMEOUT": timeout}),
+        ):
+>           async for _ in online_search.search_online(
+                "I was just diagnosed with type 2 diabetes",
+                [],
+                None,
+                SimpleNamespace(),
+                send_status,
+                **kwargs,
+            ):
+E           TypeError: search_online() got an unexpected keyword argument 'approval_queue'
+
+tests/test_pia_query_approval.py:75: TypeError
+---------------------------- Captured stderr setup -----------------------------
+Using existing test database for alias 'default'...
+_______________________ test_a2_no_channel_sends_nothing _______________________
+
+    @pytest.mark.asyncio
+    async def test_a2_no_channel_sends_nothing():
+        # A client that cannot answer: the plain HTTP endpoint and research mode call search_online without a channel.
+        sent, _ = await run_search(with_channel=False)
+>       assert sent == [], f"A query left the computer although the user could not see it: {sent}"
+E       AssertionError: A query left the computer although the user could not see it: ['diabetes support groups Zaventem']
+E       assert ['diabetes su...ups Zaventem'] == []
+E         Left contains one more item: 'diabetes support groups Zaventem'
+E         Full diff:
+E         - []
+E         + ['diabetes support groups Zaventem']
+
+tests/test_pia_query_approval.py:102: AssertionError
+_________________________ test_a3_cancel_sends_nothing _________________________
+
+    @pytest.mark.asyncio
+    async def test_a3_cancel_sends_nothing():
+        queue: asyncio.Queue = asyncio.Queue()
+>       sent, _ = await run_search(approval_queue=queue, answer=answer([]))
+
+tests/test_pia_query_approval.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+approval_queue = <Queue at 0xffff04fd4d00 maxsize=0>
+answer = {'queries': [], 'turn_id': 'turn-1', 'type': 'approve_queries'}
+turn_id = 'turn-1', with_channel = True, timeout = '0.3'
+
+    async def run_search(approval_queue=None, answer=None, turn_id=TURN, with_channel=True, timeout="0.3"):
+        """Run the real search_online. Returns (queries sent to SearXNG, events the client saw, in order)."""
+        sent: list = []
+        log: list = []
+    
+        async def send_approval(data):
+            log.append(("approval_request", data["queries"]))
+            if answer is not None:
+                approval_queue.put_nowait(answer)
+            yield data
+    
+        async def send_status(message):
+            log.append(("status", message))
+            yield message
+    
+        original_search = fake_search(sent)
+    
+        async def logging_search(subquery, location):
+            log.append(("search", subquery))
+            return await original_search(subquery, location)
+    
+        kwargs = {}
+        if with_channel:
+            kwargs = dict(
+                approval_queue=approval_queue,
+                send_approval_func=send_approval,
+                turn_id=turn_id,
+            )
+        with (
+            patch.object(online_search, "SEARXNG_URL", "http://searxng.invalid"),
+            patch.object(online_search, "AUTO_READ_WEBPAGE", False),
+            patch.object(online_search, "is_internet_connected", return_value=True),
+            patch.object(online_search, "search_with_searxng", new=logging_search),
+            patch.object(online_search, "generate_online_subqueries", new=AsyncMock(return_value={PROPOSED})),
+            patch.dict("os.environ", {"KHOJ_PIA_APPROVAL_TIMEOUT": timeout}),
+        ):
+>           async for _ in online_search.search_online(
+                "I was just diagnosed with type 2 diabetes",
+                [],
+                None,
+                SimpleNamespace(),
+                send_status,
+                **kwargs,
+            ):
+E           TypeError: search_online() got an unexpected keyword argument 'approval_queue'
+
+tests/test_pia_query_approval.py:75: TypeError
+___________________ test_a4_edit_sends_only_the_edited_query ___________________
+
+    @pytest.mark.asyncio
+    async def test_a4_edit_sends_only_the_edited_query():
+        queue: asyncio.Queue = asyncio.Queue()
+        edited = "support groups near me"
+>       sent, _ = await run_search(approval_queue=queue, answer=answer([edited]))
+
+tests/test_pia_query_approval.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+approval_queue = <Queue at 0xffff04ff0e80 maxsize=0>
+answer = {'queries': ['support groups near me'], 'turn_id': 'turn-1', 'type': 'approve_queries'}
+turn_id = 'turn-1', with_channel = True, timeout = '0.3'
+
+    async def run_search(approval_queue=None, answer=None, turn_id=TURN, with_channel=True, timeout="0.3"):
+        """Run the real search_online. Returns (queries sent to SearXNG, events the client saw, in order)."""
+        sent: list = []
+        log: list = []
+    
+        async def send_approval(data):
+            log.append(("approval_request", data["queries"]))
+            if answer is not None:
+                approval_queue.put_nowait(answer)
+            yield data
+    
+        async def send_status(message):
+            log.append(("status", message))
+            yield message
+    
+        original_search = fake_search(sent)
+    
+        async def logging_search(subquery, location):
+            log.append(("search", subquery))
+            return await original_search(subquery, location)
+    
+        kwargs = {}
+        if with_channel:
+            kwargs = dict(
+                approval_queue=approval_queue,
+                send_approval_func=send_approval,
+                turn_id=turn_id,
+            )
+        with (
+            patch.object(online_search, "SEARXNG_URL", "http://searxng.invalid"),
+            patch.object(online_search, "AUTO_READ_WEBPAGE", False),
+            patch.object(online_search, "is_internet_connected", return_value=True),
+            patch.object(online_search, "search_with_searxng", new=logging_search),
+            patch.object(online_search, "generate_online_subqueries", new=AsyncMock(return_value={PROPOSED})),
+            patch.dict("os.environ", {"KHOJ_PIA_APPROVAL_TIMEOUT": timeout}),
+        ):
+>           async for _ in online_search.search_online(
+                "I was just diagnosed with type 2 diabetes",
+                [],
+                None,
+                SimpleNamespace(),
+                send_status,
+                **kwargs,
+            ):
+E           TypeError: search_online() got an unexpected keyword argument 'approval_queue'
+
+tests/test_pia_query_approval.py:75: TypeError
+__________ test_a5_approve_sends_the_queries_after_the_user_saw_them ___________
+
+    @pytest.mark.asyncio
+    async def test_a5_approve_sends_the_queries_after_the_user_saw_them():
+        queue: asyncio.Queue = asyncio.Queue()
+>       sent, log = await run_search(approval_queue=queue, answer=answer([PROPOSED]))
+
+tests/test_pia_query_approval.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+approval_queue = <Queue at 0xffff05004340 maxsize=0>
+answer = {'queries': ['diabetes support groups Zaventem'], 'turn_id': 'turn-1', 'type': 'approve_queries'}
+turn_id = 'turn-1', with_channel = True, timeout = '0.3'
+
+    async def run_search(approval_queue=None, answer=None, turn_id=TURN, with_channel=True, timeout="0.3"):
+        """Run the real search_online. Returns (queries sent to SearXNG, events the client saw, in order)."""
+        sent: list = []
+        log: list = []
+    
+        async def send_approval(data):
+            log.append(("approval_request", data["queries"]))
+            if answer is not None:
+                approval_queue.put_nowait(answer)
+            yield data
+    
+        async def send_status(message):
+            log.append(("status", message))
+            yield message
+    
+        original_search = fake_search(sent)
+    
+        async def logging_search(subquery, location):
+            log.append(("search", subquery))
+            return await original_search(subquery, location)
+    
+        kwargs = {}
+        if with_channel:
+            kwargs = dict(
+                approval_queue=approval_queue,
+                send_approval_func=send_approval,
+                turn_id=turn_id,
+            )
+        with (
+            patch.object(online_search, "SEARXNG_URL", "http://searxng.invalid"),
+            patch.object(online_search, "AUTO_READ_WEBPAGE", False),
+            patch.object(online_search, "is_internet_connected", return_value=True),
+            patch.object(online_search, "search_with_searxng", new=logging_search),
+            patch.object(online_search, "generate_online_subqueries", new=AsyncMock(return_value={PROPOSED})),
+            patch.dict("os.environ", {"KHOJ_PIA_APPROVAL_TIMEOUT": timeout}),
+        ):
+>           async for _ in online_search.search_online(
+                "I was just diagnosed with type 2 diabetes",
+                [],
+                None,
+                SimpleNamespace(),
+                send_status,
+                **kwargs,
+            ):
+E           TypeError: search_online() got an unexpected keyword argument 'approval_queue'
+
+tests/test_pia_query_approval.py:75: TypeError
+__________________ test_a6_answer_for_another_turn_is_ignored __________________
+
+    @pytest.mark.asyncio
+    async def test_a6_answer_for_another_turn_is_ignored():
+        queue: asyncio.Queue = asyncio.Queue()
+>       sent, _ = await run_search(approval_queue=queue, answer=answer([PROPOSED], turn_id="turn-0"))
+
+tests/test_pia_query_approval.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+approval_queue = <Queue at 0xffff04ff3220 maxsize=0>
+answer = {'queries': ['diabetes support groups Zaventem'], 'turn_id': 'turn-0', 'type': 'approve_queries'}
+turn_id = 'turn-1', with_channel = True, timeout = '0.3'
+
+    async def run_search(approval_queue=None, answer=None, turn_id=TURN, with_channel=True, timeout="0.3"):
+        """Run the real search_online. Returns (queries sent to SearXNG, events the client saw, in order)."""
+        sent: list = []
+        log: list = []
+    
+        async def send_approval(data):
+            log.append(("approval_request", data["queries"]))
+            if answer is not None:
+                approval_queue.put_nowait(answer)
+            yield data
+    
+        async def send_status(message):
+            log.append(("status", message))
+            yield message
+    
+        original_search = fake_search(sent)
+    
+        async def logging_search(subquery, location):
+            log.append(("search", subquery))
+            return await original_search(subquery, location)
+    
+        kwargs = {}
+        if with_channel:
+            kwargs = dict(
+                approval_queue=approval_queue,
+                send_approval_func=send_approval,
+                turn_id=turn_id,
+            )
+        with (
+            patch.object(online_search, "SEARXNG_URL", "http://searxng.invalid"),
+            patch.object(online_search, "AUTO_READ_WEBPAGE", False),
+            patch.object(online_search, "is_internet_connected", return_value=True),
+            patch.object(online_search, "search_with_searxng", new=logging_search),
+            patch.object(online_search, "generate_online_subqueries", new=AsyncMock(return_value={PROPOSED})),
+            patch.dict("os.environ", {"KHOJ_PIA_APPROVAL_TIMEOUT": timeout}),
+        ):
+>           async for _ in online_search.search_online(
+                "I was just diagnosed with type 2 diabetes",
+                [],
+                None,
+                SimpleNamespace(),
+                send_status,
+                **kwargs,
+            ):
+E           TypeError: search_online() got an unexpected keyword argument 'approval_queue'
+
+tests/test_pia_query_approval.py:75: TypeError
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/dist-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.10/dist-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+../usr/local/lib/python3.10/dist-packages/pydantic/_internal/_config.py:323
+  /usr/local/lib/python3.10/dist-packages/pydantic/_internal/_config.py:323: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+../usr/local/lib/python3.10/dist-packages/pydantic/fields.py:1058
+../usr/local/lib/python3.10/dist-packages/pydantic/fields.py:1058
+  /usr/local/lib/python3.10/dist-packages/pydantic/fields.py:1058: PydanticDeprecatedSince20: `min_items` is deprecated and will be removed, use `min_length` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.11/migration/
+    warn('`min_items` is deprecated and will be removed, use `min_length` instead', DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_pia_query_approval.py::test_a1_no_answer_sends_nothing - Ty...
+FAILED tests/test_pia_query_approval.py::test_a2_no_channel_sends_nothing - A...
+FAILED tests/test_pia_query_approval.py::test_a3_cancel_sends_nothing - TypeE...
+FAILED tests/test_pia_query_approval.py::test_a4_edit_sends_only_the_edited_query
+FAILED tests/test_pia_query_approval.py::test_a5_approve_sends_the_queries_after_the_user_saw_them
+FAILED tests/test_pia_query_approval.py::test_a6_answer_for_another_turn_is_ignored
+=================== 6 failed, 1 passed, 4 warnings in 0.70s ====================

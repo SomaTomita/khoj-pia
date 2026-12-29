@@ -1,8 +1,8 @@
 # Prototype for Issue 1, recommendation 1: approve web search queries before they are sent
 
-Date: 10 December 2026. Branch `prototype/query-approval-gate`, based on `main` (`8732aef1`), which already contains the Issue 1 prototype (`21f16756`: only the current question reaches the query writer). Khoj built from source (`docker compose build server`), `gemma3:4b` through Ollama, SearXNG. All personal data is fictional. Not committed yet.
+Date: 10 December 2026. Branch `prototype/query-approval-gate`, based on `main` (`8732aef1`), which already contains the Issue 1 prototype (`21f16756`: only the current question reaches the query writer). Khoj built from source (`docker compose build server`), `gemma3:4b` through Ollama, SearXNG. All personal data is fictional. Committed as `fea49964`.
 
-The earlier prototype controls what goes into the query. It does not stop a query that is built from the current message itself: in case 1 (slide 7) the diagnosis is in the message, so it is in the query. This prototype adds the second half of recommendation 1: the user sees the proposed queries and can send, edit or cancel them before SearXNG receives them.
+The earlier prototype controls what goes into the query. It does not stop a query that is built from the current message itself: in the first message of W1 the diagnosis is in the message, so it is in the query. This prototype adds the second half of recommendation 1: the user sees the proposed queries and can send, edit or cancel them before SearXNG receives them.
 
 ## Changes (each marked `# PIA prototype`)
 
@@ -40,7 +40,7 @@ docker compose exec server python3 -m pytest tests/test_pia_query_approval.py te
 | A7 control, gate off: original behaviour | passed | passed |
 | N1 (4 cases, `test_pia_web_search_inputs.py`) | passed | passed |
 
-Other test files in the container (`test_pia_memory.py`, `test_pia_telemetry.py`, `test_conversation_utils.py`, `test_memory_settings.py`): 36 passed, 6 failed. The six failures are the known ones and do not involve the changed code: T1 and T2 and the shared-chat test (the telemetry prototype is not committed), the two Khoj tests that expect memory on by default, and M4 with anonymous mode on (fixed by the network setting).
+Other test files in the container (`test_pia_memory.py`, `test_pia_telemetry.py`, `test_conversation_utils.py`, `test_memory_settings.py`): 36 passed, 6 failed. The six failures are the known ones and do not involve the changed code: T1 and T2 and the shared-chat test (the telemetry prototype was committed later, as `5e727fdb`), the two Khoj tests that expect memory on by default, and M4 with anonymous mode on (fixed by the network setting).
 
 ## Live tests (`tests/test_pia_query_approval_live.py`)
 
@@ -70,7 +70,7 @@ DEBUG searx.engines.duckduckgo : param data: {'q': 'type 2 diabetes symptoms', '
 
 Image rebuilt with the screen (`docker compose build server`), server with `KHOJ_PIA_APPROVAL_TIMEOUT=120`, SearXNG with `SEARXNG_DEBUG=true`. Browser window 1440 x 900. Each case is a new chat from the home page with the same message. What left the computer was read from SearXNG's log from the line where the case started.
 
-| Case | What the user did | Queries Khoj proposed | What SearXNG received | Screenshots (`../screenshots/ui/`) |
+| Case | What the user did | Queries Khoj proposed | What SearXNG received | Screenshots (`screenshots/`) |
 |---|---|---|---|---|
 | B1 send | pressed Send | `type 2 diabetes management`, `newly diagnosed type 2 diabetes resources`, `understanding type 2 diabetes` | these three queries | `2026-12-10-approval-1-request.png`, `-2-sent.png` |
 | B2 edit | removed two queries, changed the first to `peer support groups`, pressed Send edited | the same three | only `peer support groups`; no request contained "diabetes" | `-3-edit.png`, `-4-edit-sent.png` |

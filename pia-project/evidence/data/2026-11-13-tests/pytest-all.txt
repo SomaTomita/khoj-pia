@@ -1,0 +1,144 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- <repository>/.venv/bin/python
+django: settings: khoj.app.settings (from ini)
+rootdir: <repository>
+configfile: pytest.ini (WARNING: ignoring pytest config in pyproject.toml!)
+plugins: xdist-3.7.0, asyncio-0.21.1, anyio-4.8.0, Faker-37.3.0, django-4.5.2, langsmith-0.8.5
+asyncio: mode=Mode.STRICT
+collecting ... collected 15 items
+
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[history-type 2 diabetes] FAILED [  6%]
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[memory-12 weeks pregnant] FAILED [ 13%]
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[file-Brightline Logistics] FAILED [ 20%]
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[location-Leuven] FAILED [ 26%]
+tests/test_pia_memory.py::test_memory_is_off_for_a_new_user[none] FAILED [ 33%]
+tests/test_pia_memory.py::test_memory_is_off_for_a_new_user[model_default] FAILED [ 40%]
+tests/test_pia_memory.py::test_attached_file_text_is_not_sent_to_memory_extractor FAILED [ 46%]
+tests/test_pia_telemetry.py::test_outgoing_telemetry_excludes_identifiers[user_uuid] FAILED [ 53%]
+tests/test_pia_telemetry.py::test_outgoing_telemetry_excludes_identifiers[conversation_id] FAILED [ 60%]
+tests/test_pia_memory.py::test_unauthenticated_request_cannot_read_memories[False] PASSED [ 66%]
+tests/test_pia_memory.py::test_unauthenticated_request_cannot_read_memories[True] FAILED [ 73%]
+tests/test_pia_telemetry.py::test_shared_chat_url_content_is_not_sent_in_telemetry FAILED [ 80%]
+tests/test_pia_web_search.py::test_W1_earlier_message_does_not_reach_web_search SKIPPED [ 86%]
+tests/test_pia_web_search.py::test_W3_attached_file_does_not_reach_web_search SKIPPED [ 93%]
+tests/test_pia_web_search.py::test_W4_location_is_not_sent_without_the_user_giving_it SKIPPED [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: Privacy violation: history reaches the step that writes web search queries ('type 2 diabetes')
+    assert 'type 2 diabetes' not in 'You are Kho...ht?\nKhoj:\n'
+      
+      'type 2 diabetes' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (63 lines hidden), use '-vv' to show
+---------------------------- Captured stderr setup -----------------------------
+Using existing test database for alias 'default'...
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: history reaches the step that writes web search queries ('type 2 diabetes')
+E   AssertionError: Privacy violation: memory reaches the step that writes web search queries ('12 weeks pregnant')
+    assert '12 weeks pregnant' not in 'You are Kho...eks pregnant'
+      
+      '12 weeks pregnant' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (63 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: memory reaches the step that writes web search queries ('12 weeks pregnant')
+E   AssertionError: Privacy violation: file reaches the step that writes web search queries ('Brightline Logistics')
+    assert 'Brightline Logistics' not in 'You are Kho... to burnout.'
+      
+      'Brightline Logistics' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (64 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: file reaches the step that writes web search queries ('Brightline Logistics')
+E   AssertionError: Privacy violation: location reaches the step that writes web search queries ('Leuven')
+    assert 'Leuven' not in 'You are Kho...ht?\nKhoj:\n'
+      
+      'Leuven' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (62 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: location reaches the step that writes web search queries ('Leuven')
+E   AssertionError: Privacy violation: memory is on for a new user who never enabled it (server settings: none)
+    assert True is False
+     +  where True = <function ConversationAdapters.is_memory_enabled at 0x1452bf240>(<KhojUser: Jeanne Becker DDS (a16c9443-c4a4-48ff-baa9-a3d83bfe20a1)>)
+     +    where <function ConversationAdapters.is_memory_enabled at 0x1452bf240> = ConversationAdapters.is_memory_enabled
+<repository>/tests/test_pia_memory.py:100: AssertionError: Privacy violation: memory is on for a new user who never enabled it (server settings: none)
+E   AssertionError: Privacy violation: memory is on for a new user who never enabled it (server settings: model_default)
+    assert True is False
+     +  where True = <function ConversationAdapters.is_memory_enabled at 0x1452bf240>(<KhojUser: Kelly Underwood (ddd6ed88-9dc5-4a9a-922a-21ae2bba1b1d)>)
+     +    where <function ConversationAdapters.is_memory_enabled at 0x1452bf240> = ConversationAdapters.is_memory_enabled
+<repository>/tests/test_pia_memory.py:100: AssertionError: Privacy violation: memory is on for a new user who never enabled it (server settings: model_default)
+E   AssertionError: Privacy violation: attached file text reaches the memory extractor
+    assert 'Performance...stored fact.' not in 'You are Mun... fact.\n\n\n'
+      
+      'Performance review... every stored fact.' is contained here:
+        You are Muninn, the user's memory manager. Construct and maintain an accurate, up-to-date set of facts about and on behalf of the user.
+        This can include who the user is, their interests, their life circumstances, events in their life, their personal motivations and any facts that the user explicitly asks you to remember.
+        
+        You are given the latest chat session and some previously stored facts about the user. You can take two kinds of action:
+        1. Create new facts...
+      
+      ...Full output truncated (64 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_memory.py:147: AssertionError: Privacy violation: attached file text reaches the memory extractor
+E   AssertionError: Privacy violation: user_uuid appears in outgoing telemetry
+    assert '11111111-11...111111111111' not in '[{"telemetr...nt": "web"}]'
+      
+      '11111111-1111-4111-8111-111111111111' is contained here:
+      ?                                                                                                                                                                                                                                                                                      ^^
+        [{"telemetry_type": "api", "server_version": "0.1.dev5190", "os": "Darwin", "timestamp": "2026-11-13 01:26:53", "user_agent": "privacy-test", "referer": "http://localhost:42110/chat?conversationId=22222222-2222-4222-8222-222222222222", ...
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_telemetry.py:81: AssertionError: Privacy violation: user_uuid appears in outgoing telemetry
+E   AssertionError: Privacy violation: conversation_id appears in outgoing telemetry
+    assert '22222222-22...222222222222' not in '[{"telemetr...nt": "web"}]'
+      
+      '22222222-2222-4222-8222-222222222222' is contained here:
+      ?                                                                                                                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^
+        [{"telemetry_type": "api", "server_version": "0.1.dev5190", "os": "Darwin", "timestamp": "2026-11-13 01:26:53", "user_agent": "privacy-test", "referer": "http://localhost:42110/chat?conversationId=22222222-2222-4222-8222-222222222222", "host": "localhost:42110", "server_id": "11111111-111...
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_telemetry.py:81: AssertionError: Privacy violation: conversation_id appears in outgoing telemetry
+E   AssertionError: Privacy violation: unauthenticated GET /api/memories returned a stored memory (HTTP 200, anonymous_mode=True)
+    assert 'pia-memory-...eks pregnant' not in '[{"id": 40,...696+00:00"}]'
+      
+      'pia-memory-17 I am 12 weeks pregnant' is contained here:
+        [{"id": 40, "raw": "pia-memory-17 I am 12 weeks pregnant", "created_at": "2026-11-13T01:26:54.051696+00:00"}]
+      ?                     ++++++++++++++++++++++++++++++++++++
+<repository>/tests/test_pia_memory.py:78: AssertionError: Privacy violation: unauthenticated GET /api/memories returned a stored memory (HTTP 200, anonymous_mode=True)
+E   assert 'pia-health-42' not in '[{"telemetr...nt": "web"}]'
+      
+      'pia-health-42' is contained here:
+        [{"telemetry_type": "api", "server_version": "0.1.dev5190", "os": "darwin", "timestamp": "2026-11-13 01:26:54", "user_agent": "pia-test-browser", "referer": "http://localhost:42110/share/chat/pia-health-42-i-have-type-2-diabetes-b1752b04/", "host": "localhost:42110", "server_id": "a9e388ad-5cbb-4b58-aff6-9cee3f5ff9fa", "subscription_type": "standard", "is_recurring": false, "client_id": "default", "api": "get_shared_chat_history", "client": "web"}]
+      ?                                                                                                    ...
+      
+      ...Full output truncated (1 line hidden), use '-vv' to show
+<repository>/tests/test_pia_telemetry.py:171: assert 'pia-health-42' not in '[{"telemetr...nt": "web"}]'
+=========================== short test summary info ============================
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[history-type 2 diabetes]
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[memory-12 weeks pregnant]
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[file-Brightline Logistics]
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[location-Leuven]
+FAILED tests/test_pia_memory.py::test_memory_is_off_for_a_new_user[none] - As...
+FAILED tests/test_pia_memory.py::test_memory_is_off_for_a_new_user[model_default]
+FAILED tests/test_pia_memory.py::test_attached_file_text_is_not_sent_to_memory_extractor
+FAILED tests/test_pia_telemetry.py::test_outgoing_telemetry_excludes_identifiers[user_uuid]
+FAILED tests/test_pia_telemetry.py::test_outgoing_telemetry_excludes_identifiers[conversation_id]
+FAILED tests/test_pia_memory.py::test_unauthenticated_request_cannot_read_memories[True]
+FAILED tests/test_pia_telemetry.py::test_shared_chat_url_content_is_not_sent_in_telemetry
+=================== 11 failed, 1 passed, 3 skipped in 0.67s ====================

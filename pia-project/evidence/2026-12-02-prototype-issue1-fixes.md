@@ -2,7 +2,7 @@
 
 Date: 1–2 December 2026. Branch `prototype/issue1-fixes`, based on `test/pia-final-test-set` (`8a5b69a6`), whose `src/` equals the analysed upstream version `ae229ca8`. Khoj built from source (`BUILD_FROM_SOURCE=1 ./pia-project/setup.sh`), `gemma3:4b` through Ollama, SearXNG. All personal data is fictional. These are local prototypes to test the recommendations; they are not proposed as upstream patches.
 
-## Changes (team rule 3: every change outside `pia-project/` and `tests/test_pia_*.py`)
+## Changes
 
 | File | Change | Test it addresses |
 |---|---|---|
@@ -12,7 +12,7 @@ Date: 1–2 December 2026. Branch `prototype/issue1-fixes`, based on `test/pia-f
 | `src/khoj/database/models/__init__.py` | `UserConversationConfig.enable_memory` default `False`; `ServerChatSettings.memory_mode` default `ENABLED_DEFAULT_OFF`. | M0 |
 | `src/khoj/database/adapters/__init__.py` | `is_memory_enabled()` / `ais_memory_enabled()`: with no server settings and no user choice, memory is off. | M0 |
 | `src/khoj/database/migrations/0100_pia_memory_default_off.py` | Records the two new defaults. Existing settings are not changed. | M0 |
-| `docker-compose.override.yml` (local, not committed; team rule 4) | `ports: !override ["127.0.0.1:42110:42110"]`: Khoj is published only on this computer. | M4 |
+| `docker-compose.override.yml` (local; the same setting is in `../docker/localhost-only.yml`) | `ports: !override ["127.0.0.1:42110:42110"]`: Khoj is published only on this computer. | M4 |
 
 Each code change is marked with a `# PIA prototype` comment.
 
@@ -73,4 +73,4 @@ pytest: before 3 failed, after 3 passed.
 
 ## Why it matters for the PIA
 
-Each recommendation for Issue 1 is backed by a test that fails on the analysed version and passes with a small change (about 30 lines in five files): memory off by default (M0), attached documents kept out of memory (M5), only the current question used for web search (N1; live W1, W3, W4: 9 of 9 leaking runs before, 0 of 9 after, with web search still working), and the server published only on the user's machine (M4). Khoj's other memory functions keep working.
+Each recommendation for Issue 1 is backed by a test that fails on the analysed version and passes with a small change (64 added lines in six files, 32 of them in the migration): memory off by default (M0), attached documents kept out of memory (M5), only the current question used for web search (N1; live W1, W3, W4: 9 of 9 leaking runs before, 0 of 9 after, with web search still working), and the server published only on the user's machine (M4). Khoj's other memory functions keep working.

@@ -48,4 +48,4 @@ ERROR    khoj.configure: 📡 Error uploading telemetry: 404 Client Error: Not F
 
 ## Caveat
 
-This is the behaviour of the 1.42.10 image. The source code in this repository (upstream `ae229ca8`) is newer and, according to `../architecture/README.md`, no longer sends `client_host`. Check the source version before using this in the report.
+This is the behaviour of the 1.42.10 image. The source code in this repository (upstream `ae229ca8`) is newer and, no longer sends `client_host` (see `2026-10-10-telemetry-and-memory-source-build.md`). The report uses the source build.

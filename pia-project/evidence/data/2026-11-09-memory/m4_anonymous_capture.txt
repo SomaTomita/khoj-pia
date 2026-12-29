@@ -1,0 +1,16 @@
+# Khoj API routes served with: host 0.0.0.0, anonymous mode (as in docker-compose.yml line 125)
+# Requests below carry no cookie, no API key, no header. Target is the machine's LAN address, not localhost.
+$ curl -s -i http://172.20.10.5:42120/api/memories
+HTTP/1.1 200 OK
+content-type: application/json
+vary: Cookie
+
+[{"id": 4, "raw": "I am 12 weeks pregnant", "created_at": "2026-11-09T21:27:07.714240+00:00"}, {"id": 5, "raw": "I was diagnosed with type 2 diabetes", "created_at": "2026-11-09T21:27:07.721026+00:00"}, {"id": 6, "raw": "My employer is Northwind Ltd", "created_at": "2026-11-09T21:27:07.721414+00:00"}]
+
+$ curl -s -i -X DELETE http://172.20.10.5:42120/api/memories/<id of first memory>
+HTTP/1.1 204 No Content
+vary: Cookie
+
+
+$ curl -s http://172.20.10.5:42120/api/memories   (after the DELETE)
+[{"id": 5, "raw": "I was diagnosed with type 2 diabetes", "created_at": "2026-11-09T21:27:07.721026+00:00"}, {"id": 6, "raw": "My employer is Northwind Ltd", "created_at": "2026-11-09T21:27:07.721414+00:00"}]

@@ -1,0 +1,8 @@
+# Control: same routes, same host 0.0.0.0, authentication required (no --anonymous-mode)
+$ curl -s -i http://172.20.10.5:42121/api/memories
+HTTP/1.1 403 Forbidden
+content-type: application/json
+vary: Cookie
+
+{"detail":"Forbidden"}
+

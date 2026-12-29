@@ -3,7 +3,7 @@
 - **Date**: 2026-10-10
 - **Khoj version**: built from source, reported as `0.0.0+20d3e47a` (our commit on top of upstream `ae229ca8`, no changes to `src/`)
 - **Setup**: `BUILD_FROM_SOURCE=1 ./pia-project/setup.sh`, `docker-compose.yml` defaults with Ollama `gemma3:4b`. `KHOJ_TELEMETRY_DISABLE` not set, server started with `--anonymous-mode`
-- **How to reproduce**: upload the notes in `../screenshots/sample-notes/`, ask the two questions shown in `../screenshots/`, then read `./pia-project/dev.sh logs`
+- **How to reproduce**: upload the notes in `screenshots/sample-notes/`, ask the two questions shown in `screenshots/`, then read `./pia-project/dev.sh logs`
 - **Raw log**: kept locally in `raw/`, not committed
 
 ## Telemetry
@@ -38,7 +38,7 @@ My exam is on 20 January
 I need help with scenario-based questions related to GDPR and differential privacy
 ```
 
-Each fact is also written to the log, for example `Creating memory: I am studying GDPR`. Some facts were saved twice. Screenshot `../screenshots/2026-10-10-5-memories-saved-automatically.png`.
+Each fact is also written to the log, for example `Creating memory: I am studying GDPR`. Some facts were saved twice. Screenshot `screenshots/2026-10-10-memory-saved-chat-and-settings.png`.
 
 ## Why it matters for the PIA
 

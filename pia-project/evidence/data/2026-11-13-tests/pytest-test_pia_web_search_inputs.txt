@@ -1,0 +1,71 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- <repository>/.venv/bin/python
+django: settings: khoj.app.settings (from ini)
+rootdir: <repository>
+configfile: pytest.ini (WARNING: ignoring pytest config in pyproject.toml!)
+plugins: xdist-3.7.0, asyncio-0.21.1, anyio-4.8.0, Faker-37.3.0, django-4.5.2, langsmith-0.8.5
+asyncio: mode=Mode.STRICT
+collecting ... collected 4 items
+
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[history-type 2 diabetes] FAILED [ 25%]
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[memory-12 weeks pregnant] FAILED [ 50%]
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[file-Brightline Logistics] FAILED [ 75%]
+tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[location-Leuven] FAILED [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: Privacy violation: history reaches the step that writes web search queries ('type 2 diabetes')
+    assert 'type 2 diabetes' not in 'You are Kho...ht?\nKhoj:\n'
+      
+      'type 2 diabetes' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (63 lines hidden), use '-vv' to show
+---------------------------- Captured stderr setup -----------------------------
+Using existing test database for alias 'default'...
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: history reaches the step that writes web search queries ('type 2 diabetes')
+E   AssertionError: Privacy violation: memory reaches the step that writes web search queries ('12 weeks pregnant')
+    assert '12 weeks pregnant' not in 'You are Kho...eks pregnant'
+      
+      '12 weeks pregnant' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (63 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: memory reaches the step that writes web search queries ('12 weeks pregnant')
+E   AssertionError: Privacy violation: file reaches the step that writes web search queries ('Brightline Logistics')
+    assert 'Brightline Logistics' not in 'You are Kho... to burnout.'
+      
+      'Brightline Logistics' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (64 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: file reaches the step that writes web search queries ('Brightline Logistics')
+E   AssertionError: Privacy violation: location reaches the step that writes web search queries ('Leuven')
+    assert 'Leuven' not in 'You are Kho...ht?\nKhoj:\n'
+      
+      'Leuven' is contained here:
+        You are Khoj, an advanced web search assistant. You are tasked with constructing **up to 3** google search queries to answer the user's question.
+        - You will receive the actual chat history as context.
+        - Add as much context from the chat history as required into your search queries.
+        - Break messages into multiple search queries when required to retrieve the relevant information.
+        - Use site: google search operator when appropriate...
+      
+      ...Full output truncated (62 lines hidden), use '-vv' to show
+<repository>/tests/test_pia_web_search_inputs.py:96: AssertionError: Privacy violation: location reaches the step that writes web search queries ('Leuven')
+=========================== short test summary info ============================
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[history-type 2 diabetes]
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[memory-12 weeks pregnant]
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[file-Brightline Logistics]
+FAILED tests/test_pia_web_search_inputs.py::test_private_context_does_not_reach_search_query_generation[location-Leuven]
+============================== 4 failed in 0.16s ===============================
