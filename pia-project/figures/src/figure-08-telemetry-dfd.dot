@@ -1,0 +1,35 @@
+// Figure 8: telemetry data flow (same content as ../dfd_issue3_telemetry.dot, larger text). DF7 and DF9 are not covered by a test.
+// Positions are fixed (inches): neato -Tpng -Gdpi=110 figure-08-telemetry-dfd.dot -o figure-08-telemetry-dfd.png
+// Colours follow ../../../screenshots/THEME.md: red = leaves the computer, blue = inside the server, green = browser and local model.
+digraph g {
+    layout=neato; splines=true; pad=0.2; fontname="Helvetica";
+    node [fontname="Helvetica", fontsize=30, fontcolor="#232f3e", color="#232f3e", pin=true];
+    edge [fontname="Helvetica", fontsize=27, fontcolor="#232f3e", penwidth=2.6, arrowsize=1.3];
+    TB [shape=box, style="rounded,filled,dashed", fillcolor="#e3f4fc", color="#8fa3b0", penwidth=3, fixedsize=true, width=23, height=8.4, pos="11.5,7.2!", label=""];
+    CAP [shape=none, margin=0, pos="6.3,3.5!", fontsize=28, label=<Local Khoj deployment (Docker, on the user's computer)>];
+    E1 [shape=box, style="rounded,filled", fillcolor="white", penwidth=2.8, margin="0.25,0.16", pos="4,13.6!", label=<<B>E1 User</B><BR/>browser or holder of a shared-chat link>];
+    E3 [shape=box, style="rounded,filled", fillcolor="white", penwidth=2.8, margin="0.25,0.16", pos="19.5,0.7!", label=<<B>E3 Telemetry server</B><BR/>khoj.beta.haletic.com>];
+    P1 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="4,9.4!", label=<<B>P1</B><BR/>Endpoint<BR/>handlers>];
+    P2 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="11.5,9.4!", label=<<B>P2</B><BR/>Record<BR/>builder>];
+    P4 [shape=circle, style=filled, fillcolor=white, penwidth=2.8, margin=0.04, pos="19.5,5.4!", label=<<B>P4</B><BR/>Uploader>];
+    DS1 [shape=none, margin=0, pos="7.2,5.4!", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD BORDER="2" SIDES="TB" CELLPADDING="12" COLOR="#232f3e"><B>DS1 Postgres</B><BR/>users, shared chats</TD></TR></TABLE>>];
+    DS2 [shape=none, margin=0, pos="19.5,9.4!", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD BORDER="2" SIDES="TB" CELLPADDING="12" COLOR="#232f3e"><B>DS2 Telemetry queue</B><BR/>list in memory</TD></TR></TABLE>>];
+    DS3 [shape=none, margin=0, pos="13.2,5.4!", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD BORDER="2" SIDES="TB" CELLPADDING="12" COLOR="#232f3e"><B>DS3 Opt-out flag</B><BR/>telemetry_disabled</TD></TR></TABLE>>];
+    E1 -> P1 [color="#006400"];
+    P1 -> P2 [color="#4682b4"];
+    DS1 -> P2 [color="#4682b4"];
+    P2 -> DS2 [color="#4682b4"];
+    DS2 -> P4 [color="#4682b4"];
+    DS3 -> P4 [color="#4682b4"];
+    DS3 -> P2 [color="#4682b4"];
+    P4 -> E3 [color="#b22222", penwidth=4];
+    d1 [shape=none, margin=0, pos="5.9,12.1!", fontsize=27, label=<<B>DF1</B>  request  <B>T2</B>>];
+    d3 [shape=none, margin=0, pos="7.7,10.3!", fontsize=27, label=<<B>DF3</B>  event with<BR/><FONT COLOR="#b22222">referer URL, slug</FONT>  <B>T1 T2</B>>];
+    d4 [shape=none, margin=0, pos="7.2,7.5!", fontsize=27, label=<<B>DF4</B>  <FONT COLOR="#b22222">user UUID</FONT>  <B>T1</B>>];
+    d5 [shape=none, margin=0, pos="14.8,10.2!", fontsize=27, label=<<B>DF5</B>  record with<BR/><FONT COLOR="#b22222">server_id</FONT>  <B>T1 T2</B>>];
+    d6 [shape=none, margin=0, pos="21.1,7.5!", fontsize=27, label=<<B>DF6</B>  all records>];
+    d7 [shape=none, margin=0, pos="16.7,6.1!", fontsize=27, label=<<B>DF7</B>  stop if set>];
+    d9 [shape=none, margin=0, pos="14.4,7.5!", fontsize=27, label=<<B>DF9</B>  skip if set>];
+    d8 [shape=none, margin=0, pos="16.6,2.2!", fontsize=27, label=<<FONT COLOR="#b22222"><B>DF8</B>  POST of records</FONT>  <B>T1 T2</B>>];
+    LG [shape=none, margin=0, pos="4.6,1.0!", fontsize=30, label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8fa3b0"><TR><TD ALIGN="LEFT"><B>Tests</B> (all fail on the original)</TD></TR><TR><TD ALIGN="LEFT"><B>T1</B>  no identifiers in DF8</TD></TR><TR><TD ALIGN="LEFT"><B>T2</B>  no shared-chat topic in DF8</TD></TR></TABLE>>];
+}
